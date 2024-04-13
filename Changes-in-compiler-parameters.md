@@ -2,38 +2,35 @@ In its current version, the new plugin does not remove any parameters that exist
 However, the behaviour of some parameters has been modified and some parameters are deprecated.
 This page lists the changes.
 
-## Compiler options validation
-The way to handle compiler options has been modified.
-Previously, the Maven plugin validated some options before to pass them to the compiler.
-For example, if the `<debuglevel>` value contains anything else than `lines`, `vars` or `source`, the plugin raised an error.
-The intend was to provide more informative message.
-But in the `javax.tools.JavaCompiler` interface, there is an API telling us whether an option is supported.
-Therefor, the new plugin version first asks to the compiler whether the option is supported,
-and only if the compiler said "no", the validation is performed for producing the error message.
-Consequently, if the compiler claims to support the `-g:foo` option,
-then the plugin will no longer block the use of the `foo` value in `<debuglevel>` even if the plugin does not know that value.
-
-## Deprecated parameters
+## Deprecated but still working parameters
 The set of plugin parameters is the same as before: no addition and no removal, but there is some deprecations.
 The following parameters are deprecated but are still working:
 
-* `<compilerArgument>` (a single String): already replaced by `<compilerArgs>` (a list of Strings) since Maven 3.1.
-* `<annotationProcessorPaths>`: replaced by ordinary dependencies with `<type>proc</type>`, a new artifact type introduced in Maven 4-alpha13.
+* `<compilerArgument>`: already replaced by `<compilerArgs>` since Maven 3.1.
+  The replacement uses a list of strings instead of a single string.
+* `<annotationProcessorPaths>`: replaced by ordinary dependencies with `<type>proc</type>`.
+   The latter is a new artifact type introduced in Maven 4-alpha13.
 
-The following parameters are marked as deprecated for removal. They all became no-op in the new plugin:
+## Deprecated parameters that are no-op
+The following parameters are marked as deprecated for removal.
+They all became no-op in the new plugin:
 
-* `<forceJavacCompilerUse>`: the documentation is not really explicit, but it seems to be about forcing the use of `java.lang.Compiler` instead of `javax.tools.JavaCompiler`.
+* `<forceJavacCompilerUse>`: the documentation is not really explicit, but this parameters seems to be about
+  forcing the use of `java.lang.Compiler` API instead of `javax.tools.JavaCompiler`.
   The former class was deprecated since Java 9 and no longer exists in Java 21.
-* `<outputFileName>`: merging many archive files into a single JAR file can be considered as the task of separated plugins, for example the JAR plugin.
-  Furthermore, this parameter does not work well in the context of Module Source Hierarchy, because the output is not a single JAR.
-* `<compilerReuseStrategy>`: the way that the `javax.tools.JavaCompiler` API is designed, this parameter does not seem relevant to instances of that interface.
-  The parameter may be partially relevant to some objects used by `JavaCompiler`, but not fully (e.g. the `reuseSame` parameter value stay inapplicable).
+* `<outputFileName>`: producing the final JAR file can be considered as the task of separated plugins, for example the JAR plugin.
+  Furthermore, this parameter does not work well in the context of Module Source Hierarchy, because the output is not a single JAR file.
+* `<compilerReuseStrategy>`: does not apply well to the `javax.tools.JavaCompiler` API that the new plugin is using.
 * `<skipMultiThreadWarning>`: deprecated as a consequence of `<compilerReuseStrategy>` deprecation.
 
 ## Changes in default values
-The following parameters had their default value modified:
+The Maven compiler plugin has numerous default values, which sometime differ from the standard (JDK) default values.
+For example, the default value of `-source` and `-target` options was hard-coded to "1.8" in Maven 3,
+while the standard (JDK) default is the version of the JDK used for compiling the code.
+The following parameters had their default value modified in the new plugin:
 
 * `<source>` and `<target>`: removed the default value and added a Javadoc saying "As of Java 9, the --release option is preferred."
-  Its default value (if any) has not yet been chosen.
-* The magic done by compiler and test MOJOs for trying to setup automatically some values of `--patch-module` and `--add-reads` options has been removed.
-  This magic was done for multi-versions and for tests compilation.
+* `<release>`: no default value. Therefor, the standard (JDK) default applies.
+* `<debugLevel>`: omitting this parameter now means "JDK default debug info" instead of "all debug info".
+  * A new `all` level (Maven-specific) has been added for meaning "all debug info".
+* The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.

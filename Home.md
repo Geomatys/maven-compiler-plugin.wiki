@@ -10,3 +10,4 @@ It also opens the door for handling source and classes that are not files, for e
 
 ## Content
 * [Changes in compiler parameters](https://github.com/Geomatys/maven-compiler-plugin/wiki/Changes-in-compiler-parameters)
+* [Changes in implementation](https://github.com/Geomatys/maven-compiler-plugin/wiki/Implementation-changes)
