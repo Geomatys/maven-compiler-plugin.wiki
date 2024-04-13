@@ -8,9 +8,10 @@ Other Plexus dependencies such as `StringUtils` could also be removed because th
 ## Include/exclude filters
 The Plexus scranners used for include/exclude filters have been replaced by `java.nio.file.PatternMatcher`.
 The set of allowed syntaxes contains at least "glob" and "regex".
-If no syntax is specified, then the "glob" syntax is used with the following modifications:
+If no syntax is specified, then the "glob" syntax is used with the following modifications to the given path:
 
-* Replacement of the `/` separator by the platform-specific separator (`\\` on Windows, doubled because of escaping).
+* Replacement of the `/` and `\` separators by the platform-specific separator.
+* Escaping of the `\` character (replaced by `\\`).
 
 ## Compiler options validation
 The way to handle compiler options has been modified.

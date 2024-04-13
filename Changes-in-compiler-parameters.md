@@ -1,13 +1,17 @@
 In its current version, the new plugin does not remove any parameters that exist in the compiler plugin of Maven 3.
-However, the behaviour of some parameters has been modified and some parameters are deprecated.
+However, the behavior of some parameters has been modified and some parameters are deprecated.
 This page lists the changes.
 
 ## Deprecated but still working parameters
-The set of plugin parameters is the same as before: no addition and no removal, but there is some deprecations.
 The following parameters are deprecated but are still working:
 
 * `<compilerArgument>`: already replaced by `<compilerArgs>` since Maven 3.1.
   The replacement uses a list of strings instead of a single string.
+* `<testCompilerArgument>`: replaced by `<testCompilerArgs>` for the same reason as above.
+  Note that the latter is a new parameter introduced in Maven 4, see next point.
+* `<testCompilerArguments>`: replaced by `<testCompilerArgs>` for consistency with the main plugin.
+  The former parameter was inconsistent in the name ("Arguments" suffix instead of "Args"),
+  but also in the value type (`Map<String,String>` instead of `List<String>`).
 * `<annotationProcessorPaths>`: replaced by ordinary dependencies with `<type>proc</type>`.
    The latter is a new artifact type introduced in Maven 4-alpha13.
 
@@ -38,6 +42,6 @@ The following parameters had their default value modified in the new plugin:
 * The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.
 
 ## Changes in parameters validation
-* Include/exclude filters accept also GLOB and regex syntaxes (see [implementation changes](Implementation-changes)).
+* Include/exclude filters accept also GLOB and regex syntax (see [implementation changes](Implementation-changes)).
 * All parameters for memory settings accept also 'K' and 'G' suffix in addition of 'M'.
 * `<debugLevel>` values unknown to the plugin but known by the compiler are now accepted.
