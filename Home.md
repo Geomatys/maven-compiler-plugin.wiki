@@ -9,5 +9,5 @@ The standard interface also has a cache mechanism that may bring performance imp
 It also opens the door for handling source and classes that are not files, for example by doing everything in memory.
 
 ## Content
-* [Changes in compiler parameters](https://github.com/Geomatys/maven-compiler-plugin/wiki/Changes-in-compiler-parameters)
-* [Changes in implementation](https://github.com/Geomatys/maven-compiler-plugin/wiki/Implementation-changes)
+* [Changes in compiler parameters](Changes-in-compiler-parameters)
+* [Changes in implementation](Implementation-changes)

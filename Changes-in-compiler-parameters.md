@@ -22,6 +22,7 @@ They all became no-op in the new plugin:
   Furthermore, this parameter does not work well in the context of Module Source Hierarchy, because the output is not a single JAR file.
 * `<compilerReuseStrategy>`: does not apply well to the `javax.tools.JavaCompiler` API that the new plugin is using.
 * `<skipMultiThreadWarning>`: deprecated as a consequence of `<compilerReuseStrategy>` deprecation.
+* `<optimize>`: was already deprecated in Maven 3, reported here for completness.
 
 ## Changes in default values
 The Maven compiler plugin has numerous default values, which sometime differ from the standard (JDK) default values.
@@ -31,6 +32,12 @@ The following parameters had their default value modified in the new plugin:
 
 * `<source>` and `<target>`: removed the default value and added a Javadoc saying "As of Java 9, the --release option is preferred."
 * `<release>`: no default value. Therefor, the standard (JDK) default applies.
+  * If both `<release>` and `<target>` are unspecified, a warning is logged.
 * `<debugLevel>`: omitting this parameter now means "JDK default debug info" instead of "all debug info".
   * A new `all` level (Maven-specific) has been added for meaning "all debug info".
 * The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.
+
+## Changes in parameters validation
+* Include/exclude filters accept also GLOB and regex syntaxes (see [implementation changes](Implementation-changes)).
+* All parameters for memory settings accept also 'K' and 'G' suffix in addition of 'M'.
+* `<debugLevel>` values unknown to the plugin but known by the compiler are now accepted.
