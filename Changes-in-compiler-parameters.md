@@ -39,6 +39,8 @@ The following parameters had their default value modified in the new plugin:
   * If both `<release>` and `<target>` are unspecified, a warning is logged.
 * `<debugLevel>`: omitting this parameter now means "JDK default debug info" instead of "all debug info".
   * A new `all` level (Maven-specific) has been added for meaning "all debug info".
+* `<createMissingPackageInfoClass>`: default changed from `true` to `false`,
+  because this workaround is no longer necessary for the new incremental build system.
 * The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.
 
 ## Changes in parameters validation
