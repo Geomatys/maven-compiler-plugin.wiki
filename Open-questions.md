@@ -14,6 +14,7 @@ Or just should this parameter be deprecated (is it really needed)?
 But it could fetch the same information from the `Implementation-Version` attribute in `META-INF/MANIFEST.MF`, which would be more standard.
 
 Varias:
+* Class `Providers` is not used anywhere, but has `@Named` and `@Provides` annotations. Is it needed?
 * As of Java 17, calls to `Stream.collect(Collectors.toList())` could be replaced by `Stream.toList()`.
 * Revisit if we really want absolute paths: search all occurrences of `toAbsolutePath()`.
 * MOJO contains only an `execute()` method with no return value and no checked exception. Why not a `Runnable` instead?
