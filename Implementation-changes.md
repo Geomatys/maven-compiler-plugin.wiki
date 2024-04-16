@@ -57,7 +57,7 @@ and only if the compiler said "no", the validation is performed for producing th
 Consequently, if the compiler claims to support the `-g:foo` option,
 then the plugin will no longer block the use of the `foo` value in `<debuglevel>` even if the plugin does not know that value.
 
-# Package-info generation
+## Package-info generation
 In the `<createMissingPackageInfoClass>` is set to `true`, the previous plugin generated a `package-info.class` file using a byte code generator.
 The new plugin does not use byte code generator anymore.
 Instead, the `-Xpkginfo:always` compiler option is added if the compiler supports that extra option.
