@@ -44,6 +44,6 @@ The following parameters had their default value modified in the new plugin:
 * The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.
 
 ## Changes in parameters validation
-* Include/exclude filters accept also GLOB and regex syntax (see [implementation changes](Implementation-changes)).
+* Include/exclude filters accept also glob and regex syntax (see [implementation changes](Implementation-changes)).
 * All parameters for memory settings accept also 'K' and 'G' suffix in addition of 'M'.
 * `<debugLevel>` values unknown to the plugin but known by the compiler are now accepted.

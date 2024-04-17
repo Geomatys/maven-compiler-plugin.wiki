@@ -5,7 +5,7 @@ Should `useIncrementalCompilation` be more fine-grained?
 It could have an option for cleaning the target directory only if a file is deleted.
 Currently, the target directory is cleaned if a file is added or deleted.
 
-Should `fileExtensions` be a GLOB pattern instead of only a list of file extensions?
+Should `fileExtensions` be a glob pattern instead of only a list of file extensions?
 Or just should this parameter be deprecated (is it really needed)?
 
 ## Implementation
