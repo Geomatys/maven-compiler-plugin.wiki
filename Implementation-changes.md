@@ -38,13 +38,42 @@ The previous code had an issue with list of files generated and compared in one 
 Consequently, the plugin always considered that all files changed, which may explain the performance issue reported in
 [MCOMPILER-209](https://issues.apache.org/jira/browse/MCOMPILER-209).
 
-Note that when the `useIncrementalCompilation` parameter was set to `false`, the previous plugin was still checking timestamps,
-so some form of incremental compilation was still applied.
+The new implementation saves the list of source files, together with their last modification times,
+in a binary file with the {@code .cache} extension instead of a text file with the {@code .lst} extension.
+This custom binary encoding is more compact than the previous text files (because of less redundancies) and has more information.
+The incremental compilation behavior is modified as below:
 
-TODO: change the implementation by storing the timestamp of each source files in the list of files
-instead of comparing them with the timestamps of the `.class` files.
-It would avoid the problem that `<createMissingPackageInfoClass>` tries to resolve.
-Or at least, store a flag telling whether a `.class` file has been generated for each source file.
+* Addition of new source files does not cause the recompilation of all files, because this is usually not necessary.
+* The modification times of source files are compared with the modification times of the same source files during the previous build
+  (saved in above-cited binary file), instead of compared with the modification times of the class files.
+
+The last point avoids the problem that the `<createMissingPackageInfoClass>` parameter tried to solve.
+Because the new algorithm does not depend on `.class` timestamps, there is no need to force their creation.
+
+If the `<useIncrementalCompilation>` parameter is set to `false`, the plugin does not use the binary cache file
+and compare modification times of source files with modification times of class files.
+This approach reproduces the previous behavior.
+
+### Detection of changes in dependencies
+When checking if a dependency changed, the new implementation compares the JAR timestamps against the start time of
+the previous build saved in the binary file instead of comparing against the value given by `session.getStartTime()`.
+The reason for this change is as below:
+
+* Consider a project with 3 modules named _A_, _B_ and _C_ where modules _B_ and _C_ depend on module _A_.
+* Module _A_ is modified and `mvn install` is executed on the command-line.
+* `A.jar` get a modification time which is after the build start time.
+  Module _B_ and _C_ detect that fact and perform a "clean and build all".
+  This is the current behavior of Maven 3 incremental compilation.
+
+But let assume that the compilation failed in module _B_ because of the change in _A_.
+The developer fixes the compilarion error in _B_, then executes `mvn install` a second time:
+
+* Compilation of _A_ is skipped because nothing changed. Consequently, the timestamp of `A.jar` is unchanged.
+* With the Maven 3 implementation, module _C_ will not detect that module _A_ changed because the modification time
+  of `A.jar` is before the second build start time.
+
+By using the timestamp saved in the binary file instead, the new algorithm will detect that `A.jar` has been
+updated since the last build of _C_.
 
 ## Compiler options validation
 The way to handle compiler options has been modified.

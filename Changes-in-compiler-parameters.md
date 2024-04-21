@@ -43,6 +43,13 @@ The following parameters had their default value modified in the new plugin:
   because this workaround is no longer necessary for the new incremental build system.
 * The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.
 
+### Default values not yet changed
+The following changes are in consideration, but not yet applied.
+The intend for those changes would be to have the same default values as the `javac` tool:
+
+* `<showWarnings>`: default to JDK default, which is to show warnings.
+* `<meminitial>` and `<maxmem>`: if no unit is specified, change the default from 'M' to bytes as interpreted by the `javac` tool.
+
 ## Changes in parameters validation
 * Include/exclude filters accept also glob and regex syntax (see [implementation changes](Implementation-changes)).
 * All parameters for memory settings accept also 'K' and 'G' suffix in addition of 'M'.
