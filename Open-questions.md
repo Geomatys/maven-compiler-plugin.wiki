@@ -4,12 +4,16 @@ This page lists some issues or "TODO" not yet addressed.
 Should `fileExtensions` be a glob pattern instead of only a list of file extensions?
 Or just should this parameter be deprecated (is it really needed)?
 
+## Byte code generation
+Consider removing `ByteCodeTransformer` and all dependencies to `org.objectweb.asm`.
+Instead, log a warning if reproducible build is detected and Java version is older than 22.
+If ASM is needed in the future, we may use the class-file API instead (JEP 466).
+
 ## Incremental build
 TODO:
 * Changes in compiler options should cause a full rebuild.
 * The checks for modified source files should be transitive: files using a modified file should also be marked as modified.
 * Consider using `JavaFileManager.getFileForOutput(…)` instead of heuristic rules for determining the paths to `.class` files.
-* Consider adding a `rebuildOnAdd` value for the `incrementalCompilation` parameter.
 
 ## Implementation
 `getMavenCompilerPluginVersion()` currently fetches the information from the

@@ -91,3 +91,9 @@ In the `<createMissingPackageInfoClass>` is set to `true`, the previous plugin g
 The new plugin does not use byte code generator anymore.
 Instead, the `-Xpkginfo:always` compiler option is added if the compiler supports that extra option.
 If the extra option is not supported, then a warning is logged and no option is added.
+
+## Miscellaneous
+The plugin prints a replacement proposal when a deprecated option is used and a replacement exists.
+The proposal is shown as an XML snippet for POM configuration.
+The Maven compiler plugin version shown in the snippet is fetched from `META-INF/MANIFEST.MF`
+instead of `META-INF/maven/org.apache.maven.plugins/maven-compiler-plugin/pom.properties`.
