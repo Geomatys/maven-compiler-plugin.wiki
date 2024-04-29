@@ -11,7 +11,6 @@ If ASM is needed in the future, we may use the class-file API instead (JEP 466).
 
 ## Incremental build
 TODO:
-* Changes in compiler options should cause a full rebuild.
 * The checks for modified source files should be transitive: files using a modified file should also be marked as modified.
 * Consider using `JavaFileManager.getFileForOutput(…)` instead of heuristic rules for determining the paths to `.class` files.
 

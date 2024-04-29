@@ -43,7 +43,8 @@ in a binary file with the {@code .cache} extension instead of a text file with t
 This custom binary encoding is more compact than the previous text files (because of less redundancies) and has more information.
 The incremental compilation behavior is modified as below:
 
-* Addition of new source files does not cause the recompilation of all files, because this is usually not necessary.
+* Changes in compiler options cause a recompilation of all files. Those changes are detected on a "best effort" basis only.
+* By default, addition of new source files does not cause the recompilation of all files, because this is usually not necessary.
 * The modification times of source files are compared with the modification times of the same source files during the previous build
   (saved in above-cited binary file), instead of compared with the modification times of the class files.
 
