@@ -22,11 +22,13 @@ They all became no-op in the new plugin:
 * `<forceJavacCompilerUse>`: the documentation is not really explicit, but this parameters seems to be about
   forcing the use of `java.lang.Compiler` API instead of `javax.tools.JavaCompiler`.
   The former class was deprecated since Java 9 and no longer exists in Java 21.
-* `<outputFileName>`: producing the final JAR file can be considered as the task of separated plugins, for example the JAR plugin.
-  Furthermore, this parameter does not work well in the context of Module Source Hierarchy, because the output is not a single JAR file.
+* `<compilerVersion>`: this parameter was passed to `org.codehaus.plexus.compiler.CompilerConfiguration`,
+  but it is unclear how the Plexus compiler used it. We see no obvious mapping in `javax.tools` or `java.lang.Process` API.
 * `<compilerReuseStrategy>`: does not apply well to the `javax.tools.JavaCompiler` API that the new plugin is using.
 * `<skipMultiThreadWarning>`: deprecated as a consequence of `<compilerReuseStrategy>` deprecation.
 * `<optimize>`: was already deprecated in Maven 3, reported here for completness.
+* `<outputFileName>`: producing the final JAR file can be considered as the task of separated plugins, for example the JAR plugin.
+  Furthermore, this parameter does not work well in the context of Module Source Hierarchy, because the output is not a single JAR file.
 
 ## Changes in default values
 The Maven compiler plugin has numerous default values, which sometime differ from the standard (JDK) default values.
