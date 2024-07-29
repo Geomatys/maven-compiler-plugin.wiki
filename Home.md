@@ -11,6 +11,7 @@ It also opens the door for handling source and classes that are not files, for e
 ## Content
 * [Changes in compiler parameters](Changes-in-compiler-parameters)
 * [Changes in implementation](Implementation-changes)
+* [Changes in tests](test-changes)
 
 ## Source code
 * [M-API branch](https://github.com/Geomatys/maven-compiler-plugin/commits/m-api/) (does not yet compile)
