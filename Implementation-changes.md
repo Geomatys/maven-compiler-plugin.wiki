@@ -93,6 +93,9 @@ The new plugin does not use byte code generator anymore.
 Instead, the `-Xpkginfo:always` compiler option is added if the compiler supports that extra option.
 If the extra option is not supported, then a warning is logged and no option is added.
 
+## `jpms.args` generation
+The `META-INF/jpms.args` file is no longer generated.
+
 ## Miscellaneous
 The plugin prints a replacement proposal when a deprecated option is used and a replacement exists.
 The proposal is shown as an XML snippet for POM configuration.
