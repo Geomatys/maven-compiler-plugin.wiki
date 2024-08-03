@@ -78,7 +78,7 @@ Instead, the `pom.xml` file should have the following
 ```
 
 
-# Cannot use `--release` together with `--source` or `--target`
+# Cannot use `--release` with `--source`
 As a general rule, the new compiler plugin does not modify the compiler options specified in the configuration.
 This policy may break projects that specify the `<release>` option together with `<source>` and `<target>`.
 The previous version of the compiler plugin applied some heuristic rules for deciding which options to pass.
@@ -100,8 +100,8 @@ clear the `<source>` and `<target>` parameters as below:
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
-          <source />
-          <target />
+          <source/>
+          <target/>
           <release>17</release>
         </configuration>
       </plugin>

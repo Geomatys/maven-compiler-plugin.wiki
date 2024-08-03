@@ -5,7 +5,7 @@ This work is for Maven 4 only, the plugin for Maven 3 will stay unaffected.
 A major goal of this work is to improve the support of Java Module System in Maven.
 
 ## Content
-* [Incompatible changes](Incompatible_changes)
+* [Incompatible changes](Incompatible-changes)
 * [Changes in compiler parameters](Changes-in-compiler-parameters)
 * [Changes in implementation](Implementation-changes)
 * [Changes in tests](Test-changes)
