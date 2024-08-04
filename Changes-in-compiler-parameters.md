@@ -2,7 +2,7 @@ In its current version, the new plugin does not remove any parameters that exist
 However, the behavior of some parameters has been modified and some parameters are deprecated.
 This page lists the changes.
 
-## Deprecated but still working parameters
+# Deprecated but still working parameters
 The following parameters are deprecated but are still working:
 
 * `<compilerArgument>`: already replaced by `<compilerArgs>` since Maven 3.1.
@@ -15,7 +15,7 @@ The following parameters are deprecated but are still working:
 * `<annotationProcessorPaths>`: replaced by ordinary dependencies with `<type>proc</type>`.
    The latter is a new artifact type introduced in Maven 4-alpha13.
 
-## Deprecated parameters that are no-op
+# Deprecated parameters that are no-op
 The following parameters are marked as deprecated for removal.
 They all became no-op in the new plugin:
 
@@ -30,7 +30,7 @@ They all became no-op in the new plugin:
 * `<outputFileName>`: producing the final JAR file can be considered as the task of separated plugins, for example the JAR plugin.
   Furthermore, this parameter does not work well in the context of Module Source Hierarchy, because the output is not a single JAR file.
 
-## Changes in default values
+# Changes in default values
 The Maven compiler plugin has numerous default values, which sometime differ from the standard (JDK) default values.
 For example, the default value of `-source` and `-target` options was hard-coded to "1.8" in Maven 3,
 while the standard (JDK) default is the version of the JDK used for compiling the code.
@@ -45,14 +45,14 @@ The following parameters had their default value modified in the new plugin:
   because this workaround is no longer necessary for the new incremental build system.
 * The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.
 
-### Default values not yet changed
+## Default values not yet changed
 The following changes are in consideration, but not yet applied.
 The intend for those changes would be to have the same default values as the `javac` tool:
 
 * `<showWarnings>`: default to JDK default, which is to show warnings.
 * `<meminitial>` and `<maxmem>`: if no unit is specified, change the default from 'M' to bytes as interpreted by the `javac` tool.
 
-## Changes in parameters validation
+# Changes in parameters validation
 * Include/exclude filters accept also glob and regex syntax (see [implementation changes](Implementation-changes)).
 * All parameters for memory settings accept also 'K' and 'G' suffix in addition of 'M'.
 * `<debugLevel>` values unknown to the plugin but known by the compiler are now accepted.

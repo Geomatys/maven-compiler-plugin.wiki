@@ -1,11 +1,11 @@
 This page lists some noticeable implementation changes.
 
-## Plexus dependencies removed
+# Plexus dependencies removed
 The major change is the replacement of Plexus compiler API by the standard `javax.tools.JavaCompiler` API introduced in Java 6.
 This changes required an almost full rewrite of the compiler plugin.
 Other Plexus dependencies such as `StringUtils` could also be removed because they now have replacements in the standard Java API.
 
-## Heuristic configurations removed
+# Heuristic configurations removed
 The previous plugin tried to be clever by guessing where to put dependencies (class-path versus module-path)
 using heuristic rules based on whether the plugin saw `module-info` files or automatic module names,
 by intercepting and modifying the values of user-supplied `--patch-module` compiler arguments,
@@ -18,7 +18,7 @@ The heuristic rules are replaced by:
 * Use of artifact `<type>modular-jar</type>` or `<type>classpath-jar</type>` for specfiying where to put a dependency.
 * (more to be listed)
 
-## Include/exclude filters
+# Include/exclude filters
 The Plexus scranners used for include/exclude filters have been replaced by `java.nio.file.PathMatcher`.
 The set of allowed syntax contains at least "glob" and "regex".
 See `FileSystem.getPathMatcher(String)` Javadoc for a description of the "glob" syntax.
@@ -32,7 +32,7 @@ The walk in file trees has the following characteristics:
 * Symbolic links are followed.
 * Hidden files and hidden directories are ignored.
 
-## Incremental compilation
+# Incremental compilation
 The code for detecting which files to recompile has been rewritten.
 The previous code had an issue with list of files generated and compared in one case as absolute files, and in other case as relative files.
 Consequently, the plugin always considered that all files changed, which may explain the performance issue reported in
@@ -55,7 +55,7 @@ If the `<useIncrementalCompilation>` parameter is set to `false`, the plugin doe
 and compare modification times of source files with modification times of class files.
 This approach reproduces the previous behavior.
 
-### Detection of changes in dependencies
+## Detection of changes in dependencies
 When checking if a dependency changed, the new implementation compares the JAR timestamps against the start time of
 the previous build saved in the binary file instead of comparing against the value given by `session.getStartTime()`.
 The reason for this change is as below:
@@ -76,7 +76,7 @@ The developer fixes the compilarion error in _B_, then executes `mvn install` a 
 By using the timestamp saved in the binary file instead, the new algorithm will detect that `A.jar` has been
 updated since the last build of _C_.
 
-## Compiler options validation
+# Compiler options validation
 The way to handle compiler options has been modified.
 Previously, the Maven plugin validated some options before to pass them to the compiler.
 For example, if the `<debuglevel>` value contains anything else than `lines`, `vars` or `source`, the plugin raised an error.
@@ -87,16 +87,16 @@ and only if the compiler said "no", the validation is performed for producing th
 Consequently, if the compiler claims to support the `-g:foo` option,
 then the plugin will no longer block the use of the `foo` value in `<debuglevel>` even if the plugin does not know that value.
 
-## Package-info generation
+# Package-info generation
 In the `<createMissingPackageInfoClass>` is set to `true`, the previous plugin generated a `package-info.class` file using a byte code generator.
 The new plugin does not use byte code generator anymore.
 Instead, the `-Xpkginfo:always` compiler option is added if the compiler supports that extra option.
 If the extra option is not supported, then a warning is logged and no option is added.
 
-## `jpms.args` generation
+# `jpms.args` generation
 The `META-INF/jpms.args` file is no longer generated.
 
-## Miscellaneous
+# Miscellaneous
 The plugin prints a replacement proposal when a deprecated option is used and a replacement exists.
 The proposal is shown as an XML snippet for POM configuration.
 The Maven compiler plugin version shown in the snippet is fetched from `META-INF/MANIFEST.MF`
