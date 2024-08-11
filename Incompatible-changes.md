@@ -1,12 +1,12 @@
-This page describes behaviors of the compiler plugin that changed in incompatibles way compared to versions 3.
-Some projects building successfully with version 3 of the compiler plugin may fail with version 4 because of those changes.
+This page describes behaviors of the Maven compiler plugin 4 that changed in incompatibles way compared to versions 3.
+Some projects building successfully with version 3 of `maven-compiler-plugin` may fail with version 4 because of those changes.
 This page describes corrections that can be applied to projects for fixing those build failures.
 
 # Cannot use both `--release` and `--source`
-As a general rule, the new compiler plugin does not modify the compiler options specified in the configuration.
+As a general rule, this new Maven plugin does not modify the compiler options specified in the configuration.
 This policy may break projects that specify the `<release>` option together with `<source>` and `<target>`.
-The previous version of the compiler plugin applied some heuristic rules for deciding which options to pass.
-The new version passes all options verbatim, which may result if the following message from the `javac` compiler:
+The previous version of the plugin applied some heuristic rules for deciding which options to pass to the Java compiler.
+The new version passes all options verbatim, which may result in the following message from the `javac` compiler:
 
 > option --source cannot be used together with --release
 
@@ -37,9 +37,9 @@ clear the `<source>` and `<target>` parameters as below:
 
 # Use of dependencies with automatic names
 If a dependency does not declare explicitly whether the JAR file should be placed on the class-path
-or on the module-path, the compiler plugin uses heuristic rules for making its own decision.
+or on the module-path, the Maven plugin uses heuristic rules for making its own decision.
 Those rules are not obvious, and the selected option is not always appropriate for the project.
-The results may sometime be different between this version and the previous version of the compiler plugin.
+The results may sometime be different between this version and the previous version of `maven-compiler-plugin`.
 Some JAR files may placed on the class-path when they were previously on the module-path, or conversely.
 
 By default, a dependency is placed on `--module-path` if the project is itself modularized
@@ -49,7 +49,7 @@ By default, a dependency is placed on `--module-path` if the project is itself m
 * The JAR contains a `META-INF/MANIFEST.MF` entry with an `Automatic-Module-Name` attribute.
 
 In all other cases, the dependency is placed on `--class-path`.
-This default behavior may be adjusted in future compiler plugin versions depending on experience.
+This default behavior may be adjusted in future Maven plugin versions depending on experience.
 
 ## Correction if the build fails
 Developers are strongly encouraged to specify explicitly where they want their non-modular JAR files to appear in a modular project.
@@ -72,13 +72,21 @@ Example:
 Note that specifying the dependency type is usually not needed in other cases
 (e.g., non-modular project, or dependencies that are already modular).
 It should not be needed neither for dependencies with the runtime scope.
+However, it may be a good practice to be explicit anyway for more guarantees.
 
 
-## Chosing the dependency type
+## Guideline for chosing the dependency type
 If a non-modular dependency is forced to the `modular-jar` type,
 Java will automatically infer a module name from the file name.
+That name can be shown by the `jar --describe-module` command.
+For example, the following command shows the name of above `plexus-utils` dependency on a Unix system:
+
+```bash
+jar --describe-module --file ~/.m2/repository/org/codehaus/plexus/plexus-utils/3.0.24/plexus-utils-3.0.24.jar
+```
+
+The command output contains `plexus.utils@3.0.24 automatic`.
 That module name must be declared in the `module-info.java` file.
-For example, for the `plexus-utils` above:
 
 ```java
 module my.module {
@@ -88,7 +96,7 @@ module my.module {
 
 Conversely, if a dependency is forced to the `classpath-jar` type,
 then the `module-info.java` is not modified.
-Instead, the `pom.xml` file should have the following
+Instead, the `pom.xml` file should have the following configuration
 (replace `my.module` by the actual project module name):
 
 ```xml
@@ -118,3 +126,7 @@ The module graph changes required for the tests shall be handled with `--add-rea
 
 ## Correction if the build fails
 TODO: explain how the plugins make this task easier.
+
+
+# `jpms.args` generation
+The `META-INF/jpms.args` file is no longer generated.

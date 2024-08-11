@@ -1,4 +1,4 @@
-In its current version, the new plugin does not remove any parameters that exist in the compiler plugin of Maven 3.
+In its current version, the new plugin does not remove any parameters that exist in version 3 of `maven-compiler-plugin`.
 However, the behavior of some parameters has been modified and some parameters are deprecated.
 This page lists the changes.
 
@@ -43,13 +43,12 @@ The following parameters had their default value modified in the new plugin:
   * A new `all` level (Maven-specific) has been added for meaning "all debug info".
 * `<createMissingPackageInfoClass>`: default changed from `true` to `false`,
   because this workaround is no longer necessary for the new incremental build system.
-* The magic done by compiler and test MOJOs for trying to setup automatically some `--patch-module` and `--add-reads` option values has been removed.
+* `<showWarnings>`: default to `true` for consistency with the JDK default value.
 
 ## Default values not yet changed
 The following changes are in consideration, but not yet applied.
 The intend for those changes would be to have the same default values as the `javac` tool:
 
-* `<showWarnings>`: default to JDK default, which is to show warnings.
 * `<meminitial>` and `<maxmem>`: if no unit is specified, change the default from 'M' to bytes as interpreted by the `javac` tool.
 
 # Changes in parameters validation
