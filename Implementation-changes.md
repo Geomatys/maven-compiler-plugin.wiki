@@ -5,6 +5,7 @@ The major change is the replacement of Plexus compiler API by the standard `java
 This changes required an almost full rewrite of the compiler plugin.
 Other Plexus dependencies such as `StringUtils` could also be removed because they now have replacements in the standard Java API.
 
+
 # ASM no longer used for generating package-info
 The previous compiler plugin used ASM for generating the `package-info.class` files that were omitted by the Java compiler because empty.
 This issue is moot because the `package-info.class` files were generated
@@ -20,8 +21,8 @@ If that extra option is not supported, then a warning is logged and no option is
 The previous plugin tried to be clever by intercepting and modifying the values of user-supplied `--patch-module` compiler arguments,
 by adding `--path-module` and `--add-reads <module>=ALL-UNNAMED` arguments on its own initiative, _etc._
 The result was saved in a `META-INF/jpms.args` file added to the JAR file.
-Above-cited heuristics have been removed from the Maven 4 plugin,
-as Maven 4 aims to give more configuration control to the users.
+Above-cited heuristics have been removed from the new compiler plugin,
+as this plugin aims to give more configuration control to the users.
 For example, developers are encouraged to set a dependency type to `modular-jar` or `classpath-jar` instead of `jar`.
 Some heuristics have been kept for compatibility with current widespread practice,
 in particular when the dependency type is only `jar`.
@@ -41,6 +42,7 @@ The walk in file trees has the following characteristics:
 
 * Symbolic links are followed.
 * Hidden files and hidden directories are ignored.
+
 
 # Incremental compilation
 The code for detecting which files to recompile has been rewritten.
@@ -86,6 +88,34 @@ The developer fixes the compilarion error in _B_, then executes `mvn install` a 
 By using the timestamp saved in the binary file instead, the new algorithm will detect that `A.jar` has been
 updated since the last build of _C_.
 
+
+# Overwriting `module-info` in tests
+For modular projects having a `module-info.java` file in their main sources,
+Maven 3 recommended to declare the test dependencies in another `module-info.java` file located in the test sources.
+The latter was basically a copy of the former with the addition of, for example, `requires org.junit.jupiter.api` statements.
+This approach **is deprecated** in Maven 4.
+Java does not let us overwrite `module-info` easily, maybe for security reasons.
+Maven 3 supported that approach by putting the project upside-down:
+the test classes were considered the project's main code
+(so that the test's `module-info` takes precedence),
+and the main classes were considered the patch added on top of the tests.
+This new compiler plugin keeps the main classes as main and the test classes as patch,
+and instead executes the following steps:
+
+1. Compile the test `module-info.java` file alone.
+2. Temporarily rename the main `module-info.class` file as `module-info.class.bak`.
+3. Temporarily move the test `module-info.class` file (compiled in step 1) in place of the main one (saved in step 2).
+4. Temporarily rename the test `module-info.java` file as `module-info.java.bak` (otherwise the compiler seems to get confused).
+5. Compile all test classes except the test `module-info.java` file which has been compiled at step 1.
+6. Restore all `*.bak` files to their original location.
+
+A shutdown hook is registered for executing step 6 even if the user interrupted the compilation with \[Ctrl-C\].
+Above hack works, but is obviously fragile and should be used in last resort only.
+The preferred approach is to use options formally supported by the JDK such as `--add-reads`.
+Their use should be easier with this new plugin than with Maven 3,
+since Maven 4 automatizes some of those options.
+
+
 # Compiler options validation
 The way to handle compiler options has been modified.
 Previously, the Maven plugin validated some options before to pass them to the compiler.
@@ -97,8 +127,8 @@ and only if the compiler said "no", the validation is performed for producing th
 Consequently, if the compiler claims to support the `-g:foo` option,
 then the plugin will no longer block the use of the `foo` value in `<debuglevel>` even if the plugin does not know that value.
 
+
 # Miscellaneous
-The plugin prints a replacement proposal when a deprecated option is used and a replacement exists.
-The proposal is shown as an XML snippet for POM configuration.
-The Maven compiler plugin version shown in the snippet is fetched from `META-INF/MANIFEST.MF`
+when the plugin proposes a code snippet (e.g. for specifying the target Java release),
+the Maven compiler plugin version shown in the snippet is fetched from `META-INF/MANIFEST.MF`
 instead of `META-INF/maven/org.apache.maven.plugins/maven-compiler-plugin/pom.properties`.

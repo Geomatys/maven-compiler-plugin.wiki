@@ -14,6 +14,7 @@ The following parameters are deprecated but are still working:
   but also in the value type (`Map<String,String>` instead of `List<String>`).
 * `<annotationProcessorPaths>`: replaced by ordinary dependencies with `<type>proc</type>`.
    The latter is a new artifact type introduced in Maven 4-alpha13.
+* `<useModulePath>`: replaced by `<type>classpath-jar</type>` declarations in dependencies.
 
 # Deprecated parameters that are no-op
 The following parameters are marked as deprecated for removal.

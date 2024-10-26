@@ -46,9 +46,6 @@ The tests in the following directories were already disabled and have been remov
 
 The tests in the following directores are not supported anymore and have been removed:
 
-* `jpms_compile-main-foo-test-foo` because it defines `module-info.java` in both main
-   sources and test sources, which is not supported anymore.
-* `jpms_compile-main-foo-test-bar`: same as above, but with mismatched module names.
 * `release-without-profile` because the plugin no longer try to chose automatically
    which parameters to use between `--source` and `--release`. This is justified by
    the fact that the plugin cannot run on Java 8.
