@@ -29,6 +29,8 @@ They all became no-op in the new plugin:
 * `<optimize>`: was already deprecated in Maven 3, reported here for completness.
 * `<outputFileName>`: producing the final JAR file can be considered as the task of separated plugins, for example the JAR plugin.
   Furthermore, this parameter does not work well in the context of Module Source Hierarchy, because the output is not a single JAR file.
+* `<outputTimestamp>`: not really applicable to the Maven compiler plugin.
+  It was used only as an heuristic rules for guessing if the developer intended to have a reproducible build.
 
 # Changes in default values
 The Maven compiler plugin has numerous default values, which sometime differ from the standard (JDK) default values.
