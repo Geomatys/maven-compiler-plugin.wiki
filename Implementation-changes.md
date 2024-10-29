@@ -51,7 +51,7 @@ Consequently, the plugin always considered that all files changed, which may exp
 [MCOMPILER-209](https://issues.apache.org/jira/browse/MCOMPILER-209).
 
 The new implementation saves the list of source files, together with their last modification times,
-in a binary file with the {@code .cache} extension instead of a text file with the {@code .lst} extension.
+in a binary file with the `.cache` extension instead of a text file with the `.lst` extension.
 This custom binary encoding is more compact than the previous text files (because of less redundancies) and has more information.
 The incremental compilation behavior is modified as below:
 

@@ -75,7 +75,7 @@ It should not be needed neither for dependencies with the runtime scope.
 However, it may be a good practice to be explicit anyway for more guarantees.
 
 
-## Guideline for chosing the dependency type
+## Guideline for choosing the dependency type
 If a non-modular dependency is forced to the `modular-jar` type,
 Java will automatically infer a module name from the file name.
 That name can be shown by the `jar --describe-module` command.
@@ -117,15 +117,6 @@ Instead, the `pom.xml` file should have the following configuration
   </build>
 </project>
 ```
-
-
-# Overriding `module-info.java` in tests
-It is not allowed anymore to have a `module-info.java` defined in both the main and the test directories.
-The module graph changes required for the tests shall be handled with `--add-reads`, `--add-exports` and
- `--add-opens` options.
-
-## Correction if the build fails
-TODO: explain how the plugins make this task easier.
 
 
 # `jpms.args` generation
