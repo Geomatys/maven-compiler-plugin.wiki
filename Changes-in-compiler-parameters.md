@@ -5,6 +5,7 @@ This page lists the changes.
 # Deprecated but still working parameters
 The following parameters are deprecated but are still working:
 
+* `<compileSourceRoots>`: replaced by the project-wide `<sources>` element.
 * `<compilerArgument>`: already replaced by `<compilerArgs>` since Maven 3.1.
   The replacement uses a list of strings instead of a single string.
 * `<testCompilerArgument>`: replaced by `<testCompilerArgs>` for the same reason as above.

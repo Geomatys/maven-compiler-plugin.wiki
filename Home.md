@@ -5,6 +5,8 @@ This work is for Maven 4 only, the plugin for Maven 3 will stay unaffected.
 A major goal of this work is to improve the support of Java Module System in Maven.
 
 ## Content
+* [User guide](User-guide)
+* [Migration from Maven 3 to Maven 4](Migration)
 * [Incompatible changes](Incompatible-changes)
 * [Changes in compiler parameters](Changes-in-compiler-parameters)
 * [Changes in implementation](Implementation-changes)
