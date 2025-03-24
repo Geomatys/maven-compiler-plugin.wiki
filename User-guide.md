@@ -57,6 +57,38 @@ For brevity, this example uses the default values of the `<scope>` and `<lang>` 
 ```
 
 
+## Multi-releases project
+The `<source>` element can be repeated many times with different Java releases.
+The lowest release value is given to the `--release` compiler option for the base classes,
+and the source files in all directories associated to that version are compiled together.
+Then, the sources of all other releases are compiled in separated `javac` executions,
+one execution for each release, in the order of increasing release values.
+For each new execution, the output directories of all previous executions are added to the class-path with highest releases first,
+and the output is written in the `META-INF/versions/${release}/` sub-directory.
+Example:
+
+```xml
+<build>
+  <sources>
+    <source>
+      <directory>src/main/java</directory>
+      <targetVersion>17</targetVersion>
+    </source>
+    <source>
+      <directory>src/main/java_21</directory>
+      <targetVersion>21</targetVersion>
+    </source>
+    <source>
+      <scope>test</scope>
+      <directory>src/test/java</directory>
+    </source>
+  </sources>
+</build>
+```
+
+Note: For targeting Java 8, the version number shall be `8`, not `1.8`.
+
+
 ### Include/exclude filters
 For each source directory, the list of source files to compile can be filtered.
 If `<include>` elements are specified, only the files that match at least one include filters may be compiled.

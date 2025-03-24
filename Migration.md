@@ -85,6 +85,68 @@ and should be replaced by the build-in `<sources>` elements.
 Reminder: because `<sources>` replaces the default values, these defaults need to be explicitly specified.
 
 
+## Multi-releases project
+The new compiler plugin handles automatically multiple executions of `javac` with different `--release` option values,
+and with automatic adjustments of class-path and output directories for producing a multi-releases project.
+
+### Maven 3
+```xml
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <executions>
+        <execution>
+          <id>compile-java-17</id>
+          <goals>
+            <goal>compile</goal>
+          </goals>
+          <configuration>
+            <release>17</release>
+          </configuration>
+        </execution>
+        <execution>
+          <id>compile-java-21</id>
+          <phase>compile</phase>
+          <goals>
+            <goal>compile</goal>
+          </goals>
+          <configuration>
+            <release>21</release>
+            <compileSourceRoots>
+              <compileSourceRoot>${project.basedir}/src/main/java_21</compileSourceRoot>
+            </compileSourceRoots>
+            <multiReleaseOutput>true</multiReleaseOutput>
+          </configuration>
+        </execution>
+      </executions>
+    </plugin>
+  </plugins>
+</build>
+```
+
+### Maven 4
+```xml
+<build>
+  <sources>
+    <source>
+      <directory>src/main/java</directory>
+      <targetVersion>17</targetVersion>
+    </source>
+    <source>
+      <directory>src/main/java_21</directory>
+      <targetVersion>21</targetVersion>
+    </source>
+    <source>
+      <scope>test</scope>
+      <directory>src/test/java</directory>
+    </source>
+  </sources>
+</build>
+```
+
+
 ## Include/exclude filters
 The Maven 3 way to declare include/exclude filters is still supported,
 but should be replaced by the `<sources>` element when applicable.
