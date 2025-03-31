@@ -190,3 +190,95 @@ Those two ways are not strictly equivalent:
   </sources>
 </build>
 ```
+
+
+# Modular projects
+The Maven 3 way to make a modular project is to put a `module-info.java` file in the root directory of Java source files.
+Since the compilation and execution of tests usually require an amended version of module information,
+Maven 3 allows to overwrite that file with another `module-info.java` file put in the test source directory.
+While this approach is still supported in Maven 4 for compatibility reasons,
+**it is deprecated and may no longer be supported in a future version.**
+Developers are strongly encouraged to migrate to the approach described in this section.
+
+## Maven 3
+The directory layout was as below:
+
+```
+src
+├─ main
+│  └─ java
+│     ├─ module-info.java
+│     └─ my/product/*.java
+├─ test
+│  └─ java
+│     ├─ module-info.java
+│     └─ my/product/*.java
+└─ target
+   └─ classes
+```
+
+An alternative to `test/java/module-info.java` was to declare compiler arguments
+such as `--add-reads` in the `<testCompilerArgs>` element of the plugin configuration.
+
+
+## Maven 4 with package hierarchy
+Same directory layout as Maven 3 with only `test/java/module-info.java` removed.
+This approach can be used when compatibility with Maven 3 is required.
+
+```
+src
+├─ main
+│  └─ java
+│     ├─ module-info.java
+│     └─ my/product/*.java
+├─ test
+│  └─ java
+│     └─ my/product/*.java
+└─ target
+   └─ classes
+```
+
+The Maven compiler automatically adds `--patch-module` and `--add-reads` arguments for compiling the tests.
+In many cases (but not always), a `<testCompilerArgs>` plugin configuration is unnecessary.
+
+
+## Maven 4 with module source hierarchy
+See the [user guide](User-guide#modular-project) for more information.
+This approach is recommended for new projects,
+(TODO: pending upgrade of other Maven plugins)
+as it makes the best use of compiler options dedicated to modular projects.
+
+```
+src
+├─ java
+│  └─ my.product.foo
+│     ├─ main
+│     │  ├─ module-info.java
+│     │  └─ my/product/*.java
+│     └─ test
+│        └─ my/product/*.java
+└─ target
+   └─ classes
+      └─ my.product.foo
+```
+
+Above layout needs to be declared with the following section in the `pom.xml` file:
+
+```xml
+<build>
+  <sources>
+    <source>
+      <module>my.product.foo</module>
+      <directory>src/java/my.product.foo/main</directory>
+    </source>
+    <source>
+      <module>my.product.foo</module>
+      <directory>src/java/my.product.foo/test</directory>
+      <scope>test</scope>
+    </source>
+  </sources>
+</build>
+```
+
+The Maven compiler automatically adds `--patch-module` and `--add-reads` arguments for compiling the tests.
+In many cases (but not always), a `<testCompilerArgs>` plugin configuration is unnecessary.
