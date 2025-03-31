@@ -194,8 +194,8 @@ Those two ways are not strictly equivalent:
 
 # Modular projects
 The Maven 3 way to make a modular project is to put a `module-info.java` file in the root directory of Java source files.
-Since the compilation and execution of tests usually require an amended version of module information,
-Maven 3 allows to overwrite that file with another `module-info.java` file put in the test source directory.
+Because the compilation and execution of tests usually require an amended version of module information,
+Maven 3 allows to overwrite that file with another `module-info.java` file placed in the test source directory.
 While this approach is still supported in Maven 4 for compatibility reasons,
 **it is deprecated and may no longer be supported in a future version.**
 Developers are strongly encouraged to migrate to the approach described in this section.

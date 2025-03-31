@@ -169,7 +169,7 @@ For example, the classes of the `my.product.foo` module will be written in the `
 rather than directly in `target/classes/`. This is the standard `javac` behavior, not a Maven particularity.
 Technically, the behavior of the Maven compiler plugin is straightforward: if a `<module>` element is present,
 the plugin declares the source directories using the `--module-source-path` compiler option,
-which implies the above-cited new directories.
+which implies the above-cited new output directory.
 Otherwise, the plugin declares the source directories with the `--source-path` option.
 The plugin does nothing more.
 
@@ -181,7 +181,7 @@ However, migration to a fully modular project is recommended when applicable.
 ## Compilation of tests
 The maven compiler plugin automatically adds `--patch-module` options for the `<source>` elements having a `test` scope.
 It also adds `--add-reads` options for dependencies having the `test` or `test-only` scope.
-In many cases, this is sufficient and there is no need for to configure the plugin with additional compiler arguments.
+In many cases, this is sufficient and there is no need to configure the plugin with additional compiler arguments.
 
 ## Class-path versus module-path
 By default, each dependency of a modular project is placed on the module-path if the dependency contains
