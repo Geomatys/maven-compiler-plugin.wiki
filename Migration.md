@@ -1,11 +1,10 @@
-# Compiler plugin migration from Maven 3 to Maven 4
 This page lists some usage patterns of Maven 3 which have changed in Maven 4.
 
 
-## Declaration of source directories
+# Declaration of source directories
 The Maven 3 elements are deprecated and should be replaced by the new `<sources>` element introduced in Maven 4.
 
-### Maven 3
+## Maven 3
 ```xml
 <build>
   <sourceDirectory>src/main/java</sourceDirectory>
@@ -14,7 +13,7 @@ The Maven 3 elements are deprecated and should be replaced by the new `<sources>
 ```
 
 
-### Maven 4
+## Maven 4
 ```xml
 <build>
   <sources>
@@ -35,11 +34,11 @@ The new `<source>` element allows more flexibility such as specifying many direc
 the include/exclude filters, the targeted Java release and more.
 
 
-## Declaration of many source directories
+# Declaration of many source directories
 The external plugin used in Maven 3 is no longer needed
 and should be replaced by the build-in `<sources>` elements.
 
-### Maven 3
+## Maven 3
 ```xml
 <build>
   <plugins>
@@ -64,7 +63,7 @@ and should be replaced by the build-in `<sources>` elements.
 </build>
 ```
 
-### Maven 4
+## Maven 4
 ```xml
 <build>
   <sources>
@@ -85,11 +84,11 @@ and should be replaced by the build-in `<sources>` elements.
 Reminder: because `<sources>` replaces the default values, these defaults need to be explicitly specified.
 
 
-## Multi-releases project
+# Multi-releases project
 The new compiler plugin handles automatically multiple executions of `javac` with different `--release` option values,
 and with automatic adjustments of class-path and output directories for producing a multi-releases project.
 
-### Maven 3
+## Maven 3
 ```xml
 <build>
   <plugins>
@@ -126,7 +125,7 @@ and with automatic adjustments of class-path and output directories for producin
 </build>
 ```
 
-### Maven 4
+## Maven 4
 ```xml
 <build>
   <sources>
@@ -147,7 +146,7 @@ and with automatic adjustments of class-path and output directories for producin
 ```
 
 
-## Include/exclude filters
+# Include/exclude filters
 The Maven 3 way to declare include/exclude filters is still supported,
 but should be replaced by the `<sources>` element when applicable.
 Those two ways are not strictly equivalent:
@@ -157,7 +156,7 @@ Those two ways are not strictly equivalent:
 * Conversely, the Maven 3 way specifies filters which will be applied only by the compiler plugin.
   However, these filters apply to all source directories.
 
-### Maven 3
+## Maven 3
 ```xml
 <build>
   <plugins>
@@ -174,7 +173,7 @@ Those two ways are not strictly equivalent:
 </build>
 ```
 
-### Maven 4
+## Maven 4
 ```xml
 <build>
   <sources>

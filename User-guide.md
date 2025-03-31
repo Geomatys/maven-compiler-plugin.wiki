@@ -1,11 +1,9 @@
-# Compiler plugin user guide
-
 This page gives an introduction to the Maven compiler plugin 4.0.
 For differences compared to the previous compiler plugin,
 see [migration from Maven 3 to Maven 4](Migration).
 
 
-## Declaring source files
+# Declaring source files
 The recommended way to declare source directories is with `<source>` elements.
 Note that these sources are declared in the `<build>` element and therefore can apply to all plugins.
 If no source is declared, the default values relevant to the compiler plugin are as below:
@@ -32,7 +30,7 @@ Therefore, the above defaults may need to be copied if the developer wants to ad
 instead of replacing them.
 
 
-### Multiple source directories
+## Multiple source directories
 The `<source>` element can be repeated as many times as desired for the same language and scope.
 Optionally, an `enabled` flag allows to include or exclude the whole directory according a property value.
 The following example adds the `extension` directory only if the value of the `include.extension` property is set to `true`.
@@ -57,7 +55,7 @@ For brevity, this example uses the default values of the `<scope>` and `<lang>` 
 ```
 
 
-## Multi-releases project
+# Multi-releases project
 The `<source>` element can be repeated many times with different Java releases.
 The lowest release value is given to the `--release` compiler option for the base classes,
 and the source files in all directories associated to that version are compiled together.
@@ -89,7 +87,7 @@ Example:
 Note: For targeting Java 8, the version number shall be `8`, not `1.8`.
 
 
-### Include/exclude filters
+## Include/exclude filters
 For each source directory, the list of source files to compile can be filtered.
 If `<include>` elements are specified, only the files that match at least one include filters may be compiled.
 If no `<include>` element is specified, then the default filter is `glob:**/*.java`.
@@ -123,7 +121,7 @@ Example:
 ```
 
 
-## Troubleshooting
+# Troubleshooting
 If the compilation failed, the Maven compiler plugin writes the options that it used in a `javac.args` or
 `javac-test.args` file (for compilation of main code and test code respectively) in the `target` directory.
 The compilation can be executed on the command-line as below.
