@@ -121,6 +121,95 @@ Example:
 ```
 
 
+# Modular project
+The recommended way to build a project using the Java Module System is to declare the module name(s)
+together with the sources, as in the example below. The name declared inside the `<module>` element
+must match the name declared inside the `module-info.java` file of that module.
+More than one module can be declared if desired.
+It means that for Java modular projects, there is no longer a one-to-one relationship between a
+Maven project or subproject and a Java module, unless the developer chooses to restrict herself
+to exactly one Java module per Maven subproject. Note, however, that there is still a one-to-one
+relationship between Java modules and Maven artifacts (the JAR files identified by Maven coordinates).
+See the `maven-jar-plugin` for more information.
+(TODO: `maven-jar-plugin` has not yet been updated for Java module support.)
+
+```xml
+<build>
+  <sources>
+    <source>
+      <module>my.product.foo</module>
+      <directory>src/java/my.product.foo/main</directory>
+    </source>
+    <source>
+      <module>my.product.foo</module>
+      <directory>src/java/my.product.foo/test</directory>
+      <scope>test</scope>
+    </source>
+    <source>
+      <module>my.product.bar</module>
+      <directory>src/java/my.product.bar/main</directory>
+    </source>
+    <source>
+      <module>my.product.bar</module>
+      <directory>src/java/my.product.bar/test</directory>
+      <scope>test</scope>
+    </source>
+  </sources>
+</build>
+```
+
+While it is a common practice to have a sub-directory of the same name as the module, this is not mandatory.
+It is also a common practice to place the `main` and `test` sub-directories after the `java` sub-directory
+instead of before it (in order to group them per module), but this is not mandatory neither.
+It is also possible to specify multiple source directories for the same module.
+
+## Compiler output
+For a modular project, the compiler writes the class files of each module in a directory of the same name as the module.
+For example, the classes of the `my.product.foo` module will be written in the `target/classes/my.product.foo/` directory
+rather than directly in `target/classes/`. This is the standard `javac` behavior, not a Maven particularity.
+Technically, the behavior of the Maven compiler plugin is straightforward: if a `<module>` element is present,
+the plugin declares the source directories using the `--module-source-path` compiler option,
+which implies the above-cited new directories.
+Otherwise, the plugin declares the source directories with the `--source-path` option.
+The plugin does nothing more.
+
+If that new output directory is not desired, the Maven 3 way to do a modular project is still supported:
+setup the Maven project has if it was non-modular (without `<module>` element),
+but keep adding a `module-info.java` file in the sources.
+However, migration to a fully modular project is recommended when applicable.
+
+## Compilation of tests
+The maven compiler plugin automatically adds `--patch-module` options for the `<source>` elements having a `test` scope.
+It also adds `--add-reads` options for dependencies having the `test` or `test-only` scope.
+In many cases, this is sufficient and there is no need for to configure the plugin with additional compiler arguments.
+
+## Class-path versus module-path
+By default, each dependency of a modular project is placed on the module-path if the dependency contains
+a `module-info.class` file or an `Automatic-Module-Name` entry in the `META-INF/MANIFEST.MF` file,
+otherwise the dependency is placed on the class-path.
+This heuristic rule can be overridden by specifying explicitly the type of the dependency.
+For example, the following snippet forces the placement of a dependency on the module-path
+even if that dependency has no module-info or manifest entry:
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>my.dependency</groupId>
+    <artifactId>foo</artifactId>
+    <type>modular-jar</type>
+    <version>1.0</version>
+  </dependency>
+</dependencies>
+```
+
+If the version is managed by a `<dependencyManagement>` section,
+the managed dependency must contains the same `<type>` element,
+otherwise Maven will consider that this is not the same artifact.
+For the reverse operation
+(force placement on the class-path instead of the module-path even if the dependency is modular),
+replace `modular-jar` type by `classpath-jar`.
+
+
 # Troubleshooting
 If the compilation failed, the Maven compiler plugin writes the options that it used in a `javac.args` or
 `javac-test.args` file (for compilation of main code and test code respectively) in the `target` directory.
