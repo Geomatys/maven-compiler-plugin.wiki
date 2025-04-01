@@ -35,6 +35,31 @@ clear the `<source>` and `<target>` parameters as below:
 ```
 
 
+# Modular project in the Maven 3 way
+Problems may occur if a Java modular project is defined in the Maven 3 way
+(i.e., like a non-modular project with only the addition of a `module-info.java` file),
+if the module name is a single name without `.` separator
+(for example, `foo` or `bar` but not `foo.bar`) and that name is identical to a package name.
+It is because in such case, the hack implemented in the Maven compiler plugin for Maven 3 compatibility
+become confused about whether a directory named `foo` represents the module or the package.
+
+## Correction if the build fails
+Define the Java modular project in the Maven 4 way.
+Keep in mind that it will change the layout of the `target/classes` directory.
+Example:
+
+```xml
+<build>
+  <sources>
+    <source>
+      <module>foo</module>
+      <directory>src/java/main</directory>
+    </source>
+  </sources>
+</build>
+```
+
+
 # Use of dependencies with automatic names
 If a dependency does not declare explicitly whether the JAR file should be placed on the class-path
 or on the module-path, the Maven plugin uses heuristic rules for making its own decision.
@@ -121,3 +146,5 @@ Instead, the `pom.xml` file should have the following configuration
 
 # `jpms.args` generation
 The `META-INF/jpms.args` file is no longer generated.
+The closest match is `target/javac.args` which is generated if the build fails,
+or if the `--verbose` option was provided to the `mvn` command.

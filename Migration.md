@@ -241,6 +241,12 @@ src
 The Maven compiler automatically adds `--patch-module` and `--add-reads` arguments for compiling the tests.
 In many cases (but not always), a `<testCompilerArgs>` plugin configuration is unnecessary.
 
+When using the package hierarchy, problems may occur if the module name is a single name without `.` separator
+(for example, `foo` or `bar` but not `foo.bar`) and that name is identical to a package name.
+In such case, the hack implemented in the Maven compiler plugin for Maven 3 compatibility
+become confused about whether a directory named `foo` represents the module or the package.
+For avoiding hack and ambiguity, prefer the module source hierarchy described below.
+
 
 ## Maven 4 with module source hierarchy
 See the [user guide](User-guide#modular-project) for more information.
