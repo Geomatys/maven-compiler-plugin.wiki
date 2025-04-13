@@ -222,8 +222,10 @@ such as `--add-reads` in the `<testCompilerArgs>` element of the plugin configur
 
 
 ## Maven 4 with package hierarchy
-Same directory layout as Maven 3 with only `test/java/module-info.java` removed.
-This approach can be used when compatibility with Maven 3 is required.
+Same directory layout as Maven 3 with only `test/java/module-info.java` removed
+or replaced by `module-info-patch.txt` in the same directory.
+This approach can be used when compatibility with Maven 3 is required
+regarding the source and target directory structures.
 
 ```
 src
@@ -233,14 +235,19 @@ src
 │     └─ my/product/*.java
 ├─ test
 │  └─ java
+│     ├─ module-info-patch.txt   (optional)
 │     └─ my/product/*.java
 └─ target
    └─ classes
+      └─ my/product/*.class
 ```
 
-The Maven compiler automatically adds `--patch-module` and `--add-reads` arguments for compiling the tests.
+The Maven compiler automatically adds `--patch-module`, `--add-modules` and `--add-reads` arguments for compiling the tests.
 In many cases (but not always), a `<testCompilerArgs>` plugin configuration is unnecessary.
+If more control is needed, a `module-info-patch.txt` file can be used instead of the
+`module-info.java` file which was used to be put in the `test/java` directory.
 
+### Limitation
 When using the package hierarchy, problems may occur if the module name is a single name without `.` separator
 (for example, `foo` or `bar` but not `foo.bar`) and that name is identical to a package name.
 In such case, the hack implemented in the Maven compiler plugin for Maven 3 compatibility
@@ -250,7 +257,7 @@ For avoiding hack and ambiguity, prefer the module source hierarchy described be
 
 ## Maven 4 with module source hierarchy
 See the [user guide](User-guide#modular-project) for more information.
-This approach is recommended for new projects,
+This approach is recommended for new modular projects,
 (TODO: pending upgrade of other Maven plugins)
 as it makes the best use of compiler options dedicated to modular projects.
 
@@ -262,10 +269,12 @@ src
 │     │  ├─ module-info.java
 │     │  └─ my/product/*.java
 │     └─ test
+│        ├─ module-info-patch.txt   (optional)
 │        └─ my/product/*.java
 └─ target
    └─ classes
       └─ my.product.foo
+         └─ my/product/*.class
 ```
 
 Above layout needs to be declared with the following section in the `pom.xml` file:
