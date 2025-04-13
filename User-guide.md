@@ -98,7 +98,7 @@ If no syntax is specified, then the pattern is modified as below before to be us
 * Trailing `/` is completed as `/**`.
 * The `**` wildcard is interpreted as "0 or more directories" instead of "1 or more directories".
   This is implemented by adding variants of the pattern with `**` progressively removed.
-* Bracket characters [ ] and { } are escaped.
+* Bracket characters `[`, `]`, `{` and `}` are escaped.
 * On Unix, the escape character `\` is itself escaped
   (on Windows, it was the path separator converted to `/`).
 
@@ -250,7 +250,8 @@ The accepted options are `add-modules`, `limit-modules`, `add-reads`, `add-expor
 Note that they are options where the value is not a path to source or binary files.
 Options with path values should be handled as Maven dependencies or sources instead.
 
-Below is an example of `module-info-patch.txt` file content:
+Below is an example of a `module-info-patch.txt` file content
+for modifying the `module-info` of a module named `my.product.foo`:
 
 ```java
 /*

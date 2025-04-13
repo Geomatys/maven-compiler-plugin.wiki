@@ -288,3 +288,31 @@ Above layout needs to be declared with the following section in the `pom.xml` fi
 
 The Maven compiler automatically adds `--patch-module` and `--add-reads` arguments for compiling the tests.
 In many cases (but not always), a `<testCompilerArgs>` plugin configuration is unnecessary.
+
+
+# Reusing the test classes of another module
+For non-modular projects,
+or for modular projects that do not use the module source hierarchy described in the above section,
+the Maven 3 dependencies of type `test-jar` continue to work.
+For modular projects using module source hierarchy, an easier alternative is possible
+if all the Java modules that need the shared test classes are in the same Maven (sub)project.
+In such case, the shared test classes can be declared in any package of any base module
+(a module required by all other modules that will need the test classes).
+That package does not need to exist in the main code.
+It can be, for example, `my.project.test`.
+Then, the only thing to do is to export that package to the other modules.
+It can be done easily with a `module-info-patch.txt` file having the following content:
+
+```java
+patch-module my.project.foo {       // Put here the name of the module to patch.
+    add-modules TEST-MODULE-PATH;   // Recommended value in the majority of cases.
+    add-reads TEST-MODULE-PATH;
+
+    add-exports my.project.test     // The package that contains the test classes.
+             to my.product.biz;     // The other module which wants to use those test classes.
+}
+```
+
+That's all, no need to deploy or install a test JAR.
+See the [user guide](User-guide#patching-a-module-info-for-tests)
+for more information about the `module-info-patch.txt` file.
