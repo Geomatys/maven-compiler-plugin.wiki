@@ -35,6 +35,7 @@ The `<source>` element can be repeated as many times as desired for the same lan
 Optionally, an `enabled` flag allows to include or exclude the whole directory according a property value.
 The following example adds the `extension` directory only if the value of the `include.extension` property is set to `true`.
 For brevity, this example uses the default values of the `<scope>` and `<lang>` elements when applicable.
+These defaults are `main` and `java` respectively.
 
 ```xml
 <build>
@@ -53,38 +54,6 @@ For brevity, this example uses the default values of the `<scope>` and `<lang>` 
   </sources>
 <build>
 ```
-
-
-# Multi-releases project
-The `<source>` element can be repeated many times with different Java releases.
-The lowest release value is given to the `--release` compiler option for the base classes,
-and the source files in all directories associated to that version are compiled together.
-Then, the sources of all other releases are compiled in separated `javac` executions,
-one execution for each release, in the order of increasing release values.
-For each new execution, the output directories of all previous executions are added to the class-path with highest releases first,
-and the output is written in the `META-INF/versions/${release}/` sub-directory.
-Example:
-
-```xml
-<build>
-  <sources>
-    <source>
-      <directory>src/main/java</directory>
-      <targetVersion>17</targetVersion>
-    </source>
-    <source>
-      <directory>src/main/java_21</directory>
-      <targetVersion>21</targetVersion>
-    </source>
-    <source>
-      <scope>test</scope>
-      <directory>src/test/java</directory>
-    </source>
-  </sources>
-</build>
-```
-
-Note: For targeting Java 8, the version number shall be `8`, not `1.8`.
 
 
 ## Include/exclude filters
@@ -119,6 +88,51 @@ Example:
   </sources>
 </build>
 ```
+
+
+### Default syntax of include/exclude filters
+If "glob:" or other syntax was specified as a prefix of a pattern, the pattern is used as-is without any change.
+If no syntax is specified, then the pattern is modified as below before to be used as a glob syntax:
+
+* The platform-specific separator (`\` on Windows) is replaced by `/`.
+* Trailing `/` is completed as `/**`.
+* The `**` wildcard is interpreted as "0 or more directories" instead of "1 or more directories".
+  This is implemented by adding variants of the pattern with `**` progressively removed.
+* Bracket characters [ ] and { } are escaped.
+* On Unix, the escape character `\` is itself escaped
+  (on Windows, it was the path separator converted to `/`).
+
+
+# Multi-releases project
+The `<source>` element can be repeated many times with different Java releases.
+The lowest release value is given to the `--release` compiler option for the base classes,
+and the source files in all directories associated to that version are compiled together.
+Then, the sources of all other releases are compiled in separated `javac` executions,
+one execution for each release, in the order of increasing release values.
+For each new execution, the output directories of all previous executions are added to the class-path with highest releases first,
+and the output is written in the `META-INF/versions/${release}/` sub-directory.
+Example:
+
+```xml
+<build>
+  <sources>
+    <source>
+      <directory>src/main/java</directory>
+      <targetVersion>17</targetVersion>
+    </source>
+    <source>
+      <directory>src/main/java_21</directory>
+      <targetVersion>21</targetVersion>
+    </source>
+    <source>
+      <scope>test</scope>
+      <directory>src/test/java</directory>
+    </source>
+  </sources>
+</build>
+```
+
+Note: For targeting Java 8, the version number shall be `8`, not `1.8`.
 
 
 # Modular project
@@ -178,11 +192,6 @@ setup the Maven project has if it was non-modular (without `<module>` element),
 but keep adding a `module-info.java` file in the sources.
 However, migration to a fully modular project is recommended when applicable.
 
-## Compilation of tests
-The maven compiler plugin automatically adds `--patch-module` options for the `<source>` elements having a `test` scope.
-It also adds `--add-reads` options for dependencies having the `test` or `test-only` scope.
-In many cases, this is sufficient and there is no need to configure the plugin with additional compiler arguments.
-
 ## Class-path versus module-path
 By default, each dependency of a modular project is placed on the module-path if the dependency contains
 a `module-info.class` file or an `Automatic-Module-Name` entry in the `META-INF/MANIFEST.MF` file,
@@ -208,6 +217,90 @@ otherwise Maven will consider that this is not the same artifact.
 For the reverse operation
 (force placement on the class-path instead of the module-path even if the dependency is modular),
 replace `modular-jar` type by `classpath-jar`.
+
+## Compilation of tests
+By default, the maven compiler plugin automatically adds the following options when compiling the tests:
+
+* `--patch-module` options for each `<source>` elements having a `test` scope.
+* `--add-modules` option (a single one for all Java modules) with a value set to all dependencies having the `test`, `test-only` or `test-runtime` scope.
+* `--add-reads` options (repeated for each Java module to patch) for all dependencies having the `test` or `test-only` scope.
+
+In many cases, this is sufficient and there is no need to configure the plugin with additional compiler arguments.
+However, sometime there is a need for more control.
+In particular, there is often a need to export or open more packages for whitebox testing.
+While it can be done by specifying options such as `--add-exports` in the `<compilerArgs>` element of the plugin configuration,
+this is tedious, error prone and need to be repeated in other plugins such as Surefire.
+The Maven compiler plugin offers a more convenient mechanism, described below.
+
+### Patching a module-info for tests
+This is a variation of the deprecated practice consisting in overwriting the
+`module-info.java` of the main code with another `module-info.java` defined in the test directory.
+Instead, the `module-info.java` file formerly defined in the test
+should be replaced by a `module-info-patch.txt` file in the same directory.
+The later is Maven-specific: the content of `module-info-patch.txt` looks like `module-info.java`,
+but is not standard Java, hence the `.txt` file suffix.
+The syntax is:
+
+* The same styles of comment as Java (`/*` … `*/` and `//`) are accepted.
+* The first tokens, after comments, shall be `patch-module` followed by the name of the module to patch.
+* All keywords inside `patch-module` are Java compiler or Java launcher options without the leading `--` characters.
+* Each option value ends at the `;` character, which is mandatory.
+
+The accepted options are `add-modules`, `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
+Note that they are options where the value is not a path to source or binary files.
+Options with path values should be handled as Maven dependencies or sources instead.
+
+Below is an example of `module-info-patch.txt` file content:
+
+```java
+/*
+ * The same comments as in Java are allowed.
+ */
+patch-module my.product.foo {             // Put here the name of the module to patch.
+    add-modules TEST-MODULE-PATH;         // Recommended value in the majority of cases.
+
+    add-reads org.junit.jupiter.api,      // Frequently used dependency for tests.
+              my.product.test.fixture;    // Put here any other dependency needed for tests.
+
+    add-exports my.product.foo.internal   // Name of a package which is normally not exported.
+             to org.junit.jupiter.api,    // Any module that need access to above package for testing.
+                my.product.test.fixture;  // Can export to many modules, as a coma-separated list.
+
+    add-exports my.product.foo.mock       // Another package to export. It may be a package defined in the tests.
+             to my.product.biz;           // Another module of this project which may want to reuse test classes.
+}
+```
+
+### Special values
+The following values have special meanings:
+
+* `TEST-MODULE-PATH`: all dependencies having a test scope.
+  * Allowed in: `add-modules`, `add-reads`, `add-exports`.
+  * This is Maven-specific, not a standard value recognized by Java tools.
+* `ALL-MODULE-PATH`: everything on the module path, regardless if test or main.
+  * Allowed in: `add-modules`.
+  * This is a standard value accepted by the Java compiler.
+* `ALL-UNNAMED`: all non-modular dependencies.
+  * Allowed in: `add-exports`.
+  * This is a standard value accepted by the Java compiler.
+
+### Default module-info-patch
+If no `module-info-patch.txt` file is present, the default behavior of the Maven compiler plugin
+is as if a file was present with the following content:
+
+```java
+patch-module <module name> {
+    add-modules TEST-MODULE-PATH;
+    add-reads TEST-MODULE-PATH;
+}
+```
+
+If a `module-info-patch.txt` file is present, then it should contain the above
+`add-modules` and `add-reads` lines if the default behavior is desired.
+However, while `add-modules TEST-MODULE-PATH` is usually fine,
+it is recommended to put values more specific than `TEST-MODULE-PATH` for the `add-reads` option.
+These values can be easily determined by compiling the tests without `add-reads` option.
+The compiler error messages are explicit about which reads are missing.
 
 
 # Troubleshooting
