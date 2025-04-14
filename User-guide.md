@@ -222,7 +222,7 @@ replace `modular-jar` type by `classpath-jar`.
 By default, the maven compiler plugin automatically adds the following options when compiling the tests:
 
 * `--patch-module` options for each `<source>` elements having a `test` scope.
-* `--add-modules` option (a single one for all Java modules) with a value set to all dependencies having the `test`, `test-only` or `test-runtime` scope.
+* `--add-modules` option with a value set to all dependencies having the `test`, `test-only` or `test-runtime` scope.
 * `--add-reads` options (repeated for each Java module to patch) for all dependencies having the `test` or `test-only` scope.
 
 In many cases, this is sufficient and there is no need to configure the plugin with additional compiler arguments.
@@ -246,7 +246,7 @@ The syntax is:
 * All keywords inside `patch-module` are Java compiler or Java launcher options without the leading `--` characters.
 * Each option value ends at the `;` character, which is mandatory.
 
-The accepted options are `add-modules`, `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
+The accepted options are `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
 Note that they are options where the value is not a path to source or binary files.
 Options with path values should be handled as Maven dependencies or sources instead.
 
@@ -258,8 +258,6 @@ for modifying the `module-info` of a module named `my.product.foo`:
  * The same comments as in Java are allowed.
  */
 patch-module my.product.foo {             // Put here the name of the module to patch.
-    add-modules TEST-MODULE-PATH;         // Recommended value in the majority of cases.
-
     add-reads org.junit.jupiter.api,      // Frequently used dependency for tests.
               my.product.test.fixture;    // Put here any other dependency needed for tests.
 
@@ -276,14 +274,14 @@ patch-module my.product.foo {             // Put here the name of the module to 
 The following values have special meanings:
 
 * `TEST-MODULE-PATH`: all dependencies having a test scope.
-  * Allowed in: `add-modules`, `add-reads`, `add-exports`.
   * This is Maven-specific, not a standard value recognized by Java tools.
+  * Allowed in: `add-reads`, `add-exports`.
 * `ALL-MODULE-PATH`: everything on the module path, regardless if test or main.
-  * Allowed in: `add-modules`.
   * This is a standard value accepted by the Java compiler.
+  * Allowed in: `--add-modules` specified in `<compilerArgs>` element of plugin configuration.
 * `ALL-UNNAMED`: all non-modular dependencies.
-  * Allowed in: `add-exports`.
   * This is a standard value accepted by the Java compiler.
+  * Allowed in: `add-exports`.
 
 ### Default module-info-patch
 If no `module-info-patch.txt` file is present, the default behavior of the Maven compiler plugin
@@ -291,15 +289,13 @@ is as if a file was present with the following content:
 
 ```java
 patch-module <module name> {
-    add-modules TEST-MODULE-PATH;
     add-reads TEST-MODULE-PATH;
 }
 ```
 
 If a `module-info-patch.txt` file is present, then it should contain the above
-`add-modules` and `add-reads` lines if the default behavior is desired.
-However, while `add-modules TEST-MODULE-PATH` is usually fine,
-it is recommended to put values more specific than `TEST-MODULE-PATH` for the `add-reads` option.
+`add-reads` lines if the default behavior is desired.
+However, it is recommended to put values more specific than `TEST-MODULE-PATH`.
 These values can be easily determined by compiling the tests without `add-reads` option.
 The compiler error messages are explicit about which reads are missing.
 

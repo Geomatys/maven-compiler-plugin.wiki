@@ -314,7 +314,6 @@ It can be done easily with a `module-info-patch.txt` file having the following c
 
 ```java
 patch-module my.project.foo {       // Put here the name of the module to patch.
-    add-modules TEST-MODULE-PATH;   // Recommended value in the majority of cases.
     add-reads TEST-MODULE-PATH;
 
     add-exports my.project.test     // The package that contains the test classes.
