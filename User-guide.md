@@ -222,7 +222,7 @@ replace `modular-jar` type by `classpath-jar`.
 By default, the maven compiler plugin automatically adds the following options when compiling the tests:
 
 * `--patch-module` options for each `<source>` elements having a `test` scope.
-* `--add-modules` option with a value set to all dependencies having the `test`, `test-only` or `test-runtime` scope.
+* `--add-modules` option with a value set to all dependencies having the `test` or `test-only` scope.
 * `--add-reads` options (repeated for each Java module to patch) for all dependencies having the `test` or `test-only` scope.
 
 In many cases, this is sufficient and there is no need to configure the plugin with additional compiler arguments.
@@ -239,6 +239,14 @@ Instead, the `module-info.java` file formerly defined in the test
 should be replaced by a `module-info-patch.txt` file in the same directory.
 The later is Maven-specific: the content of `module-info-patch.txt` looks like `module-info.java`,
 but is not standard Java, hence the `.txt` file suffix.
+The principles are:
+
+* Everything that a developer would like to change in a `module-info.java` file for testing purposes
+  is declared in `module-info-patch.txt`.
+* Everything that is not in `module-info.java` is not in `module-info-patch.txt` neither.
+  In particular, everything that specify paths to JAR files stay in the `pom.xml` file.
+* All keywords inside `patch-module` map directly to Java compiler or launcher options.
+
 The syntax is:
 
 * The same styles of comment as Java (`/*` … `*/` and `//`) are accepted.
@@ -294,7 +302,7 @@ patch-module <module name> {
 ```
 
 If a `module-info-patch.txt` file is present, then it should contain the above
-`add-reads` lines if the default behavior is desired.
+`add-reads` line if the default behavior is desired.
 However, it is recommended to put values more specific than `TEST-MODULE-PATH`.
 These values can be easily determined by compiling the tests without `add-reads` option.
 The compiler error messages are explicit about which reads are missing.

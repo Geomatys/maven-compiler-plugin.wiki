@@ -308,15 +308,15 @@ if all the Java modules that need the shared test classes are in the same Maven 
 In such case, the shared test classes can be declared in any package of any base module
 (a module required by all other modules that will need the test classes).
 That package does not need to exist in the main code.
-It can be, for example, `my.project.test`.
+It can be, for example, `my.product.test`.
 Then, the only thing to do is to export that package to the other modules.
 It can be done easily with a `module-info-patch.txt` file having the following content:
 
 ```java
-patch-module my.project.foo {       // Put here the name of the module to patch.
+patch-module my.product.foo {       // Put here the name of the module to patch.
     add-reads TEST-MODULE-PATH;
 
-    add-exports my.project.test     // The package that contains the test classes.
+    add-exports my.product.test     // The package that contains the test classes.
              to my.product.biz;     // The other module which wants to use those test classes.
 }
 ```
