@@ -222,8 +222,8 @@ such as `--add-reads` in the `<testCompilerArgs>` element of the plugin configur
 
 
 ## Maven 4 with package hierarchy
-Same directory layout as Maven 3 with only `test/java/module-info.java` removed
-or replaced by `module-info-patch.txt` in the same directory.
+Same directory layout as Maven 3 with only the `test/java/module-info.java` file removed
+or replaced by a `module-info-patch.maven` file in the same directory.
 This approach can be used when compatibility with Maven 3 is required
 regarding the source and target directory structures.
 
@@ -235,7 +235,7 @@ src
 │     └─ my/product/*.java
 ├─ test
 │  └─ java
-│     ├─ module-info-patch.txt   (optional)
+│     ├─ module-info-patch.maven   (optional)
 │     └─ my/product/*.java
 └─ target
    └─ classes
@@ -244,7 +244,7 @@ src
 
 The Maven compiler automatically adds `--patch-module`, `--add-modules` and `--add-reads` arguments for compiling the tests.
 In many cases (but not always), a `<testCompilerArgs>` plugin configuration is unnecessary.
-If more control is needed, a `module-info-patch.txt` file can be used instead of the
+If more control is needed, a `module-info-patch.maven` file can be used instead of the
 `module-info.java` file which was used to be put in the `test/java` directory.
 
 ### Limitation
@@ -269,7 +269,7 @@ src
 │     │  ├─ module-info.java
 │     │  └─ my/product/*.java
 │     └─ test
-│        ├─ module-info-patch.txt   (optional)
+│        ├─ module-info-patch.maven   (optional)
 │        └─ my/product/*.java
 └─ target
    └─ classes
@@ -310,10 +310,11 @@ In such case, the shared test classes can be declared in any package of any base
 That package does not need to exist in the main code.
 It can be, for example, `my.product.test`.
 Then, the only thing to do is to export that package to the other modules.
-It can be done easily with a `module-info-patch.txt` file having the following content:
+It can be done easily with a `module-info-patch.maven` file having the following content:
 
 ```java
 patch-module my.product.foo {       // Put here the name of the module to patch.
+    add-modules TEST-MODULE-PATH;   // Recommended value in the majority of cases.
     add-reads TEST-MODULE-PATH;
 
     add-exports my.product.test     // The package that contains the test classes.
@@ -323,4 +324,4 @@ patch-module my.product.foo {       // Put here the name of the module to patch.
 
 That's all, no need to deploy or install a test JAR.
 See the [user guide](User-guide#patching-a-module-info-for-tests)
-for more information about the `module-info-patch.txt` file.
+for more information about the `module-info-patch.maven` file.

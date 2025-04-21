@@ -236,14 +236,14 @@ The Maven compiler plugin offers a more convenient mechanism, described below.
 This is a variation of the deprecated practice consisting in overwriting the
 `module-info.java` of the main code with another `module-info.java` defined in the test directory.
 Instead, the `module-info.java` file formerly defined in the test
-should be replaced by a `module-info-patch.txt` file in the same directory.
-The later is Maven-specific: the content of `module-info-patch.txt` looks like `module-info.java`,
-but is not standard Java, hence the `.txt` file suffix.
+should be replaced by a `module-info-patch.maven` file in the same directory.
+The later is Maven-specific: the content of `module-info-patch.maven` looks like `module-info.java`,
+but is not standard Java, hence the `.maven` file suffix.
 The principles are:
 
 * Everything that a developer would like to change in a `module-info.java` file for testing purposes
-  is declared in `module-info-patch.txt`.
-* Everything that is not in `module-info.java` is not in `module-info-patch.txt` neither.
+  is declared in `module-info-patch.maven`.
+* Everything that is not in `module-info.java` is not in `module-info-patch.maven` neither.
   In particular, everything that specify paths to JAR files stay in the `pom.xml` file.
 * All keywords inside `patch-module` map directly to Java compiler or launcher options.
 
@@ -254,11 +254,11 @@ The syntax is:
 * All keywords inside `patch-module` are Java compiler or Java launcher options without the leading `--` characters.
 * Each option value ends at the `;` character, which is mandatory.
 
-The accepted options are `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
-Note that they are options where the value is not a path to source or binary files.
-Options with path values should be handled as Maven dependencies or sources instead.
+The accepted options are `add-modules`, `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
+Note that they are options where the values are package or module names, not paths to source or binary files.
+Options with path values should be handled in the `<sources>` and `<dependencies>` elements of the POM instead.
 
-Below is an example of a `module-info-patch.txt` file content
+Below is an example of a `module-info-patch.maven` file content
 for modifying the `module-info` of a module named `my.product.foo`:
 
 ```java
@@ -266,6 +266,8 @@ for modifying the `module-info` of a module named `my.product.foo`:
  * The same comments as in Java are allowed.
  */
 patch-module my.product.foo {             // Put here the name of the module to patch.
+    add-modules TEST-MODULE-PATH;         // Recommended value in the majority of cases.
+
     add-reads org.junit.jupiter.api,      // Frequently used dependency for tests.
               my.product.test.fixture;    // Put here any other dependency needed for tests.
 
@@ -283,29 +285,56 @@ The following values have special meanings:
 
 * `TEST-MODULE-PATH`: all dependencies having a test scope.
   * This is Maven-specific, not a standard value recognized by Java tools.
-  * Allowed in: `add-reads`, `add-exports`.
+  * Allowed in: `add-modules`, `add-reads` and `add-exports`.
 * `ALL-MODULE-PATH`: everything on the module path, regardless if test or main.
   * This is a standard value accepted by the Java compiler.
-  * Allowed in: `--add-modules` specified in `<compilerArgs>` element of plugin configuration.
+  * Allowed in: `add-modules`.
 * `ALL-UNNAMED`: all non-modular dependencies.
   * This is a standard value accepted by the Java compiler.
   * Allowed in: `add-exports`.
 
 ### Default module-info-patch
-If no `module-info-patch.txt` file is present, the default behavior of the Maven compiler plugin
+If no `module-info-patch.maven` file is present, the default behavior of the Maven compiler plugin
 is as if a file was present with the following content:
 
 ```java
 patch-module <module name> {
+    add-modules TEST-MODULE-PATH;
     add-reads TEST-MODULE-PATH;
 }
 ```
 
-If a `module-info-patch.txt` file is present, then it should contain the above
-`add-reads` line if the default behavior is desired.
-However, it is recommended to put values more specific than `TEST-MODULE-PATH`.
+If a `module-info-patch.maven` file is present, then it should contain the above
+`add-modules` and `add-reads` lines if the default behavior is desired.
+However, while `add-modules TEST-MODULE-PATH` is usually fine,
+it is recommended to put values more specific than `TEST-MODULE-PATH` for the `add-reads` option.
 These values can be easily determined by compiling the tests without `add-reads` option.
 The compiler error messages are explicit about which reads are missing.
+
+### Project-wide options
+All options declared in a `module-info-patch` apply only to the patched module,
+except the `--add-modules` and `--limit-modules` options.
+These two options apply to all modules in a Maven (sub)project.
+Therefore, it is not necessary to repeat `add-modules TEST-MODULE-PATH` in all modules:
+declaring that particular option in only one module of a Maven (sub)project is sufficient.
+
+If the `--add-modules` or `--limit-modules` options are declared in many
+`module-info-patch.maven` files of a Maven (sub)project,
+the effective values will be the union of the values declared in each file.
+
+### Runtime options
+The content of all `module-info-patch.maven` files of a Maven sub(project) are compiled in
+a `META-INF/maven/module-info-patch.args` file in the output directory of the test classes.
+This file differs from `javac-test.args` (described in the next section below) in two ways:
+
+* It contains only the options declared in `module-info-patch.maven`,
+  not the other options such as `--module-path` and `--patch-module`.
+* It contains the dependencies with `test-runtime` scope and not the dependencies with `test-only` scope,
+  while `javac-test.args` contains the opposite.
+
+This file is intended for use with the `java` launcher in plugins such as Surefire.
+Note that there is a single `module-info-patch.args` output file even if a
+multi-modular project contains many `module-info-patch.maven` input files.
 
 
 # Troubleshooting
