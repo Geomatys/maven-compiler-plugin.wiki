@@ -355,17 +355,59 @@ Users can force the plugin to write that file in the following ways:
 * Execute `mvn` with the `--verbose` option (more exactly: enable logging messages at the debug level).
 * Or provide the `<verbose>true</verbose>` option in the plugin configuration.
 
-## Common errors
-This section contains a few common errors and their fixes.
+## Common errors during compilation of main code
+This section contains a few common errors that may occur during the execution of `mvn compile`,
+together with their fixes.
 
-**"module not found: org.foo" despite the dependency being declared in the `pom.xml`:**
-If a `package-info.java` file contains a `requires org.foo` statement where `org.foo` is a filename-based automodule,
-then ensure that the `<dependency>` declaration contains `<type>modular-jar</type>`.
+### "module not found: org.foo"
+Ensure that the dependency is declared in the `pom.xml` with a `compile` or `provided` scope.
+Check that the module name is correct with the following command:
+
+```shell
+jar --describe-module --file <path/to/the/dependency.jar>
+```
+
+The module name will be one of the first lines.
+If that line also contains "automatic", then `org.foo` is a filename-based automodule.
+In such case, ensure that the `<dependency>` declaration in the `pom.xml` file contains `<type>modular-jar</type>`.
 If a `<dependencyManagement>` section exists, then the dependency in that section needs the same `<type>` declaration.
 
-**"package org.foo.bar is not visible" during compilation of tests:**
+
+## Common errors during compilation of test code
+This section contains a few common errors that may occur during the execution of `mvn test-compile`,
+together with their fixes.
+
+### "module not found: org.foo"
+Ensure that the dependency is declared in the `pom.xml` with a `compile`, `provided`, `test` or `test-only` scope.
+If the Maven (sub)project contains some `module-info-patch.maven` files,
+ensure that at least one of them contains an `add-modules` statement like below
+(replace `my.product.foo` by the actual module name):
+
+```java
+module-info-patch my.product.foo {
+    add-modules TEST-MODULE-PATH;
+}
+```
+
+Alternatively, `TEST-MODULE-PATH` can be replaced by an explicit enumeration of the missing modules.
+It is not necessary to repeat that declaration in all files of a Maven (sub)project,
+as the effective value of `add-modules` is the union of the values found in all these files.
+If the Maven (sub)project has no `module-info-patch.maven` file,
+then there is no need to add one since the above declaration is the default.
+
+If the error continues to happen, then if a `module-info-patch.maven` file contains an `add-reads` option,
+check that the option value contains the module. If this is the case, see "module not found: org.foo" in the
+"Common errors during compilation of _main_ code" section.
+
+### "package org.foo.bar is not visible"
 Check the next line, which should look like
 _"package org.foo.bar is declared in module org.foo, which does not export it"_.
 Add a `module-info-patch.maven` file in the test source files of that `org.foo` module, if not already present.
-Then add an `add-export org.biz` statement in that file, where `org.biz` can usually be inferred from the path
-of the third line of the error message.
+Then add an `add-exports` statement like below in that file,
+where `org.biz` can usually be inferred from the path to the file where the error occurred:
+
+```java
+module-info-patch org.foo {
+    add-exports org.foo.bar to org.biz;
+}
+```
