@@ -354,3 +354,18 @@ Users can force the plugin to write that file in the following ways:
 
 * Execute `mvn` with the `--verbose` option (more exactly: enable logging messages at the debug level).
 * Or provide the `<verbose>true</verbose>` option in the plugin configuration.
+
+## Common errors
+This section contains a few common errors and their fixes.
+
+**"module not found: org.foo" despite the dependency being declared in the `pom.xml`:**
+If a `package-info.java` file contains a `requires org.foo` statement where `org.foo` is a filename-based automodule,
+then ensure that the `<dependency>` declaration contains `<type>modular-jar</type>`.
+If a `<dependencyManagement>` section exists, then the dependency in that section needs the same `<type>` declaration.
+
+**"package org.foo.bar is not visible" during compilation of tests:**
+Check the next line, which should look like
+_"package org.foo.bar is declared in module org.foo, which does not export it"_.
+Add a `module-info-patch.maven` file in the test source files of that `org.foo` module, if not already present.
+Then add an `add-export org.biz` statement in that file, where `org.biz` can usually be inferred from the path
+of the third line of the error message.
