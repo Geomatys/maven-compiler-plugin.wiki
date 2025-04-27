@@ -245,7 +245,7 @@ The principles are:
   is declared in `module-info-patch.maven`.
 * Everything that is not in `module-info.java` is not in `module-info-patch.maven` neither.
   In particular, everything that specify paths to JAR files stay in the `pom.xml` file.
-* All keywords inside `patch-module` map directly to Java compiler or launcher options.
+* All keywords inside the `patch-module` block of that file map directly to Java compiler or Java launcher options.
 
 The syntax is:
 
@@ -254,7 +254,7 @@ The syntax is:
 * All keywords inside `patch-module` are Java compiler or Java launcher options without the leading `--` characters.
 * Each option value ends at the `;` character, which is mandatory.
 
-The accepted options are `add-modules`, `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
+The accepted keywords are `add-modules`, `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
 Note that they are options where the values are package or module names, not paths to source or binary files.
 Options with path values should be handled in the `<sources>` and `<dependencies>` elements of the POM instead.
 
@@ -283,6 +283,9 @@ patch-module my.product.foo {             // Put here the name of the module to 
 ### Special values
 The following values have special meanings:
 
+* `SUBPROJECT-MODULES`: all other modules in the current Maven (sub)project.
+  * This is Maven-specific, not a standard value recognized by Java tools.
+  * Allowed in: `add-exports`.
 * `TEST-MODULE-PATH`: all dependencies having a test scope.
   * This is Maven-specific, not a standard value recognized by Java tools.
   * Allowed in: `add-modules`, `add-reads` and `add-exports`.
@@ -312,7 +315,8 @@ These values can be easily determined by compiling the tests without `add-reads`
 The compiler error messages are explicit about which reads are missing.
 
 ### Project-wide options
-All options declared in a `module-info-patch` apply only to the patched module,
+All options declared in a `module-info-patch.maven` file apply only
+to the module declared after the `patch-module` token,
 except the `--add-modules` and `--limit-modules` options.
 These two options apply to all modules in a Maven (sub)project.
 Therefore, it is not necessary to repeat `add-modules TEST-MODULE-PATH` in all modules:
@@ -320,7 +324,7 @@ declaring that particular option in only one module of a Maven (sub)project is s
 
 If the `--add-modules` or `--limit-modules` options are declared in many
 `module-info-patch.maven` files of a Maven (sub)project,
-the effective values will be the union of the values declared in each file.
+the effective value will be the union of the values declared in each file.
 
 ### Runtime options
 The content of all `module-info-patch.maven` files of a Maven sub(project) are compiled in

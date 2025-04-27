@@ -313,15 +313,17 @@ Then, the only thing to do is to export that package to the other modules.
 It can be done easily with a `module-info-patch.maven` file having the following content:
 
 ```java
-patch-module my.product.foo {       // Put here the name of the module to patch.
-    add-modules TEST-MODULE-PATH;   // Recommended value in the majority of cases.
+patch-module my.product.foo {         // Put here the name of the module to patch.
+    add-modules TEST-MODULE-PATH;     // Recommended value in the majority of cases.
     add-reads TEST-MODULE-PATH;
 
-    add-exports my.product.test     // The package that contains the test classes.
-             to my.product.biz;     // The other module which wants to use those test classes.
+    add-exports my.product.test       // The package that contains the test fixtures.
+             to SUBPROJECT-MODULES;   // The other modules which want to use those test fixtures.
 }
 ```
 
+`SUBPROJECT-MODULES` is a Maven-specific keyword for exporting to all other Java modules
+in the Maven (sub)project being compiled. It can be replaced by an explicit list of modules.
 That's all, no need to deploy or install a test JAR.
 See the [user guide](User-guide#patching-a-module-info-for-tests)
 for more information about the `module-info-patch.maven` file.
