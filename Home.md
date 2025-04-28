@@ -11,6 +11,7 @@ A major goal of this work is to improve the support of Java Module System in Mav
 * [Changes in compiler parameters](Changes-in-compiler-parameters)
 * [Changes in implementation](Implementation-changes)
 * [Changes in tests](Test-changes)
+* [Module info patch](Module-info-patch) (whitebox testing)
 
 ## Source code
 * [Main branch](https://github.com/Geomatys/maven-compiler-plugin)
