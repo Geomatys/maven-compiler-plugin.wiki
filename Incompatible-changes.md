@@ -144,6 +144,14 @@ Instead, the `pom.xml` file should have the following configuration
 ```
 
 
+# `--patch-module` rewriting
+The Maven 3 compiler plugin sometime rewrites the `--patch-module` arguments specified by the developer.
+The standard syntax is `--patch-module <module>=<file>(<pathsep><file>)*`,
+but Maven 3 introduces another syntax of the form `<module>=<module>(, <module>)*`.
+This Maven-specific syntax is not supported in the version 4 of the Maven compiler plugin.
+Any `--patch-module` option specified by the developer will be given verbatim to `javac`.
+
+
 # `jpms.args` generation
 The `META-INF/jpms.args` file is no longer generated.
 The closest match is `target/javac.args` which is generated if the build fails,
