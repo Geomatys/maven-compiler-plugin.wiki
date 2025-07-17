@@ -16,6 +16,7 @@ The following parameters are deprecated but are still working:
 * `<annotationProcessorPaths>`: replaced by ordinary dependencies with `<type>proc</type>`.
    The latter is a new artifact type introduced in Maven 4-alpha13.
 * `<useModulePath>`: replaced by `<type>classpath-jar</type>` declarations in dependencies.
+* `<multiReleaseOutput>`: replaced by `<targetVersion>` in `<source>` elements.
 * `<debug>false</debug>`: replaced by `<debugLevel>none</debugLevel>`.
 
 # Deprecated parameters that are no-op
