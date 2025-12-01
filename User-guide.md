@@ -237,7 +237,7 @@ This is a variation of the deprecated practice consisting in overwriting the
 `module-info.java` of the main code with another `module-info.java` defined in the test directory.
 Instead, the `module-info.java` file formerly defined in the test
 should be replaced by a `module-info-patch.maven` file in the same directory.
-The later is Maven-specific: the content of `module-info-patch.maven` looks like `module-info.java`,
+The latter is Maven-specific: the content of `module-info-patch.maven` looks like `module-info.java`,
 but is not standard Java, hence the `.maven` file suffix.
 The principles are:
 
@@ -255,6 +255,7 @@ The syntax is:
 * Each option value ends at the `;` character, which is mandatory.
 
 The accepted keywords are `add-modules`, `limit-modules`, `add-reads`, `add-exports` and `add-opens`.
+All these keywords map to `javac` options of the same names.
 Note that they are options where the values are package or module names, not paths to source or binary files.
 Options with path values should be handled in the `<sources>` and `<dependencies>` elements of the POM instead.
 

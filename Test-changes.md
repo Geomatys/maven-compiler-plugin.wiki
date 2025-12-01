@@ -6,7 +6,7 @@ Moved or added the following configuration parameters in the `pom.xml` files of 
 * The `<outputDirectory>` and `<testOutputDirectory>` parameters declared under `<configuration>`
   moved to `<build>`, because those properties are read-only in the configuration.
 * Many `<source>` and `<target>` parameters have been either removed or replaced by `<release>`.
-* For some tests using a non-modular JAR is a modular project,
+* For some tests using a non-modular JAR in a modular project,
  `<type>modular-jar</type>` has been added in the dependency declaration.
 
 # Changes to met new assumptions

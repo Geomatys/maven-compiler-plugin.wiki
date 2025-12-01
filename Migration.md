@@ -86,7 +86,7 @@ Reminder: because `<sources>` replaces the default values, these defaults need t
 
 # Multi-releases project
 The new compiler plugin handles automatically multiple executions of `javac` with different `--release` option values,
-and with automatic adjustments of class-path and output directories for producing a multi-releases project.
+and with automatic adjustments of class-path, module-path and output directories for producing a multi-releases project.
 
 ## Maven 3
 ```xml
