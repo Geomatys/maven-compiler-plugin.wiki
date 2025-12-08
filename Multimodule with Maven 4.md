@@ -18,12 +18,13 @@ In Maven, projects can be organized as a tree where each project contains an arb
 In Maven 3, it was necessary to create a sub-project for each module.
 These sub-projects were typically declared as children of a parent project.
 In Maven 4, a project can contain a group of modules without sub-projects.
-Therefore, a multi-module project can be organized as a single parent project with no children.
+Therefore, a multi-module project can be organized as a single project with no children.
 
 This new organization does not change the execution flow of Maven plugins,
 but changes the execution flow of Java tools because more files are processed by each execution of a Maven plugin.
-In Maven 3, each sub-project is first compiled, then tested, and then packaged in a JAR file before to process the next sub-project.
+In Maven 3, each sub-project is first compiled, then tested, and then packaged in a JAR file before to build the next sub-project.
 In Maven 4, all modules in a project or sub-project are compiled together, then tested together, then packaged in a series of JAR files.
+If an annotation processor is present, it will process the source files of all modules together.
 The compilation is generally faster since `javac` is launched only once (except for test classes and multi-releases).
 Tests can also be faster since there are more opportunities for JUnit parallel execution.
 Despite being tested together, each module continues to behave as if it has its own module-path,
@@ -42,11 +43,11 @@ But most of this discussion is also applicable to sub-projects.
 
 The following snippet gives a project skeleton.
 Dependencies, modules and plugin configurations will be added later in this page.
-This `pom.xml` is almost the same as Maven 3,
+This `pom.xml` is almost the same as in Maven 3,
 except for the POM version number which is 4.1.0 instead of 4.0.0 and for the `root = "true"` attribute.
 Maven 4 uses that attribute for identifying the root of a tree of sub-projects.
 Even if this page does not use Maven multi-project feature,
-adding this attribute can help to avoid error messages.
+adding this attribute can help to avoid errors or improve diagnostics.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -68,13 +69,13 @@ adding this attribute can help to avoid error messages.
 ```
 
 If the project contains a `<parent>` declaration,
-often the parent fixes the compiler source and target versions to some predefined values.
+often the parent sets the compiler source and target versions to some predefined values.
 Those values need to be removed because they conflict with the new way to specify Java releases.
-Their removal can be done in our project by adding the following fragment:
+If the parent cannot be modified, these properties can be erased in the project by adding the following fragment:
 
 ```xml
   <properties>
-    <maven.compiler.source/>    <!-- Remove the value inherited from parent POM. -->
+    <maven.compiler.source/>    <!-- Erase the value inherited from parent POM. -->
     <maven.compiler.target/>
   </properties>
 ```
@@ -99,10 +100,10 @@ By default, Maven makes an automatic choice based on heuristic rules.
 However, the result is sometime hard to predict and not always the best choice.
 For determinism and clarity, we recommend to always specify explicitly where to place each dependency
 with a `<type>` element having the `classpath-jar` or `modular-jar` value.
-Unless compatibility constraints require a progressive transition,
+Unless compatibility constraints require a progressive migration to multi-module,
 a good strategy is to declare the `modular-jar` type for all dependencies, even the non-modular ones.
-In the latter case, an automatic name is inferred by Java based on the JAR filename,
-which requires to make sure that these files are not renamed.
+In the latter case, an automatic name is inferred by Java based on the JAR filename.
+This is reliable enough if the developer can ensure that these files are not renamed.
 Example:
 
 ```xml
@@ -123,16 +124,17 @@ Example:
   </dependencies>
 ```
 
-If two modules requires the same dependency with different scopes, use the strongest scope.
+If two modules require the same dependency with different scopes, use the strongest scope.
 For example, if a module uses a dependency with the `compile` scope and another module uses
 the same dependency with the `test` scope, then declare the `compile` (default) scope.
 The actual dependencies of each module will be the intersection of `<dependencies>` and `module-info`, which makes the scope less meaningful.
-In this context, a `test` scope (for example) is merely a way to avoid accidental use of a dependency in the main code of a module.
+In the context of multi-module projects, a `test` scope (for example) is merely a way to avoid accidental use of a dependency in the main code of a module.
 
-You will need the name of the Java module of each dependency in the next sections.
+The next sections of this page will require the name of the Java module of each dependency.
 If the JAR files were produced by the method described in this page,
-then the artifact name (ignoring version number) should match the Java module name.
-Otherwise, the module name can be obtained as below (it works also for automatic modules):
+then the artifact name (ignoring version number) is the Java module name.
+Otherwise, the module name can be obtained as below
+(this command works also for automatic modules):
 
 ```bash
 jar --describe-module --file <path to the JAR file>
@@ -143,7 +145,7 @@ jar --describe-module --file <path to the JAR file>
 
 For a multi-module project, declaring the modules is mandatory.
 There is no Maven convention that activate automatically the multi-module mode.
-Modules are declared in a `<source>` element which can be repeated as often as desired.
+Each module is declared in a `<source>` element, which can be repeated as often as desired.
 The name declared in each `<module>` element must be the Java name of the module to compile.
 Example:
 
@@ -198,4 +200,4 @@ The JAR plugin configuration should not contain an `<addClasspath>true</addClass
 since the dependencies should *not* be placed on the class-path (they should be on the module-path).
 
 If the plugin configuration contains a `<mainClass>` entry,
-the value should specify the module of the main class using the {@code "module/qualified.class.name"} syntax.
+the value should specify the module of the main class using the `module/qualified.class.name` syntax.
